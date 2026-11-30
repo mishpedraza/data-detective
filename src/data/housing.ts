@@ -8,12 +8,32 @@ export const AIRBNB = [
   { id: 'rents', label: 'Rents', average: 1.9, top: 7 },
   { id: 'sales', label: 'Sale prices', average: 4.6, top: 17 },
 ] as const
-/** Banco de España Annual Report 2025: price-to-income ratio, 1990s = 100. 2007 is derived from "18.1% below its 2007 peak". */
-export const RATIO = [
-  { year: '1990s', value: 100, note: 'benchmark' },
-  { year: '2007', value: 171, note: 'boom peak' },
-  { year: '2025', value: 140, note: 'latest' },
+/** Banco de España Annual Report 2025, Table 2.3 (OECD price-to-income indicator): change 1980–2025, %. */
+export const AFFORDABILITY = [
+  { id: 'spain', label: 'Spain', value: 88.6 },
+  { id: 'euro', label: 'Euro area', value: 10.0 },
+  { id: 'germany', label: 'Germany', value: -39.3 },
 ] as const
+/** Banco de España housing indicators (si_1_5): homes started in Spain, sum of the monthly figures. */
+export const STARTS = [
+  { year: '2006', value: 760_179, note: 'boom peak' },
+  { year: '2013', value: 35_721, note: 'low point' },
+  { year: '2025', value: 137_330, note: 'latest' },
+] as const
+/** Banco de España Annual Report 2025, Chart 2.11: 2021–2025 housing surplus (+) or shortfall (−), % of 2025 resident households. */
+export const SHORTFALL = [
+  { id: 'spain', label: 'Spain', value: -3.7 },
+  { id: 'germany', label: 'Germany', value: 0.5 },
+] as const
+/** Banco de España housing indicators (si_1_5), fourth quarter: price in years of gross household income, and the first-year mortgage payment as % of that income (no tax relief). */
+export const BURDEN = [
+  { year: '1990', years: 4.2, payment: 70 },
+  { year: '2007', years: 9.3, payment: 54 },
+  { year: '2025', years: 7.9, payment: 35 },
+] as const
+
+/** Retired question id → the question that replaced it. */
+export const HOUSING_RETIRED_IDS: Readonly<Record<string, string>> = { 'hs-ratio': 'hs-affordability' }
 /** INE, 2021 census (June 2023 release). */
 export const VACANT = [
   { id: 'small', label: 'Towns under 10,000 people', people: 20.3, vacant: 45.0 },
@@ -116,27 +136,27 @@ export const HOUSING_QUESTIONS: readonly ChapterQuestion[] = [
     },
   },
   {
-    id: 'hs-ratio',
+    id: 'hs-affordability',
     kind: 'choice',
     short: 'Affordability',
-    question: 'Did your parents really have it easier buying a home?',
-    prompt: 'Compare Spain’s house prices with household incomes. How much higher is that ratio in 2025 than in the 1990s?',
+    question: 'Has buying a home become harder everywhere?',
+    prompt: 'Between 1980 and 2025, how did house prices change relative to household income in Spain and Germany?',
     options: [
-      { id: 'same', label: 'About the same' },
-      { id: '40', label: 'About 40% higher' },
-      { id: '100', label: 'About twice as high' },
-      { id: '200', label: 'About three times as high' },
+      { id: 'both', label: 'Housing became significantly less affordable in both countries.' },
+      { id: 'spain', label: 'Housing became less affordable in Spain but more affordable in Germany.' },
+      { id: 'germany', label: 'Affordability deteriorated more in Germany than in Spain.' },
     ],
-    answer: '40',
-    finding: '40% higher than in the 1990s, but 18% below the 2007 peak.',
-    takeaway: 'Affordability hasn’t worsened in a straight line: it deteriorated sharply in the boom, improved after the crash, and has worsened again since 2015. The ratio leaves out interest rates, deposits and other financing conditions.',
-    visual: 'ratio',
+    answer: 'spain',
+    finding: 'Spain: prices up 88.6% relative to income. Germany: down 39.3%.',
+    takeaway: 'Housing doesn’t have to get less affordable as economies grow. Since 1980, Spanish house prices have outpaced household incomes, while German incomes have outpaced house prices. This compares changes since 1980, not which country has cheaper homes today.',
+    visual: 'affordability',
     evidence: {
-      citation: 'Banco de España, Annual Report 2025 (2026), chapter 2',
+      citation: 'Banco de España, Annual Report 2025 (2026), chapter 2, Table 2.3 and Charts 2.10–2.11',
       url: 'https://www.bde.es/f/webbe/SES/Secciones/Publicaciones/PublicacionesAnuales/InformesAnuales/25/InfAnual_2025_En.pdf',
-      sample: 'OECD price-to-income indicator for Spain, 1980–2025.',
-      method: 'House price index divided by household net disposable income per person. 2007 ≈ 171 is calculated from the report’s “18.1% below its 2007 peak”.',
-      limitation: 'An average for the whole country; it doesn’t capture mortgage rates, deposits or big-city prices.',
+      more: [{ citation: 'Banco de España, housing market indicators (table si_1_5): homes started, price-to-income and mortgage burden', url: 'https://www.bde.es/webbe/es/estadisticas/compartido/datos/xlsx/si_1_5.xlsx' }],
+      sample: 'OECD price-to-income indicator, 1980–2025, for Spain, Germany, the euro area and other advanced economies.',
+      method: 'The residential house price index divided by household net disposable income per person, with 1980 = 100. A higher value means a heavier potential cost burden for a household buying a home.',
+      limitation: 'National averages that track change since 1980, not price levels. The indicator leaves out interest rates, deposits and big-city prices.',
     },
   },
   {

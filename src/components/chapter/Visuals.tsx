@@ -287,7 +287,7 @@ export function FindingVisual({ question, pick }: { question: ChapterQuestion; p
     case 'rentcontrol':
     case 'airbnb':
     case 'twostudies':
-    case 'ratio':
+    case 'affordability':
     case 'vacant':
     case 'permits':
     case 'auckland':
