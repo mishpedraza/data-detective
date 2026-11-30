@@ -32,6 +32,8 @@ interface Base {
   finding: string
   /** One or two plain sentences under the visual. */
   takeaway: string
+  /** Optional wider implications, shown collapsed under the takeaway. */
+  deeper?: { title: string; points: readonly { lead: string; text: string }[] }
   visual: Visual
   /** A single study, or the shared source references of an investigation. */
   evidence?: Evidence

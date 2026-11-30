@@ -34,6 +34,10 @@ test('Q5 false memory: read the list, then one scored recognition question', () 
   assert.equal(scoreQuestion(lure, 'yes'), 0)
   // Answers saved with the old two-step version are asked again.
   assert.equal(scoreQuestion(lure, 'most|yes'), undefined)
+  assert.equal(lure.finding, 'A memory can feel real without being accurate.')
+  assert.deepEqual(lure.deeper?.points.map(({ lead }) => lead), ['Certainty', 'Eyewitnesses', 'Conversations', 'Lists aren’t life events'])
+  assert.deepEqual(lure.evidence!.more!.map(({ url }) => url).slice(-4), ['https://doi.org/10.1177/1529100616686966', 'https://doi.org/10.1101/lm.94705', 'https://doi.org/10.1111/cogs.13271', 'https://doi.org/10.1080/09658211.2016.1260747'])
+  assert.match(JSON.stringify(lure.deeper), /4\.7%.*30%.*23%/)
 })
 
 test('Human Mind figures match the audited sources', () => {
