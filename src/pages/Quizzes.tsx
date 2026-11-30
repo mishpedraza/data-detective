@@ -78,8 +78,6 @@ export function QuizCollection({ navigate }: { navigate: (href: string) => void 
   const chapter = featured?.chapters[0]
   const entry = featured && chapter ? chapterEntry(featured, chapter.id) : undefined
   const status = entry && chapter ? playStatus(entry.questions, entry.answers, chapter.minutes, maxPoints(entry.questions)) : undefined
-  const browsable = QUIZZES.find((quiz) => quiz.browse)
-  const browse = browsable && hrefFor('discover', { quiz: browsable.id, mode: 'browse' })
   return (
     <div className="discover discover-edition discovery-reader quiz-home">
       <section className="discovery-reading quiz-collection">
@@ -100,10 +98,6 @@ export function QuizCollection({ navigate }: { navigate: (href: string) => void 
           </div>
         </header>
         {playable.filter((quiz) => quiz !== featured).map((quiz) => <Theme key={quiz.id} quiz={quiz} navigate={navigate} />)}
-        {browse && <a className="quiz-browse" href={browse} onClick={follow(navigate, browse)}>
-          <span><span className="quiz-browse-title">Just curious?</span> Browse every discovery at your own pace, no quiz needed.</span>
-          <span className="quiz-browse-go">Browse all discoveries <span aria-hidden="true">→</span></span>
-        </a>}
       </section>
     </div>
   )

@@ -14,12 +14,12 @@ import { hrefFor } from '../src/lib/route'
 const quiz = quizById('men-and-women')!
 const byId = (id: string) => LOVE_QUESTIONS.find((question) => question.id === id) as ChapterQuestion
 
-test('the Men & Women quiz plays Love (7), Money, ambition & power (9) and Nature, nurture & society (4)', () => {
+test('the Men & Women quiz plays Love (7), Money, ambition & power (8) and Nature, nurture & society (4)', () => {
   assert.equal(quiz.format, 'chapter')
   assert.deepEqual(quiz.chapters.map(({ id, title }) => [id, title]), [['love-attraction', 'Love, attraction & relationships'], ['money-ambition-power', 'Money, ambition & power'], ['nature-nurture-society', 'Nature, nurture & society']])
   assert.equal(chapterQuestions(quiz, 'nature-nurture-society').length, 4)
   assert.equal(chapterQuestions(quiz, 'love-attraction').length, 7)
-  assert.equal(chapterQuestions(quiz, 'money-ambition-power').length, 9)
+  assert.equal(chapterQuestions(quiz, 'money-ambition-power').length, 8)
   assert.deepEqual(quizQuestions(quiz).map(({ id }) => id), [...LOVE_QUESTIONS, ...MONEY_QUESTIONS, ...NATURE_QUESTIONS].map(({ id }) => id))
   assert.equal(hrefFor('discover', { quiz: quiz.id, q: LOVE_QUESTIONS[0].id }), '#/discover?quiz=men-and-women&q=mw-age-attraction')
   for (const question of [...LOVE_QUESTIONS, ...MONEY_QUESTIONS, ...NATURE_QUESTIONS]) {
@@ -113,30 +113,31 @@ test('revised questions are multiple choice with the verified answers', () => {
   assert.equal(scoreQuestion(money('mp-negotiate-outcome'), 'men'), 0)
   assert.equal(scoreQuestion(money('mp-compete-verbal'), 'negligible'), 1)
   assert.equal(scoreQuestion(money('mp-compete-verbal'), 'negligible|piece'), undefined)
-  assert.equal(scoreQuestion(money('mp-risk-feedback'), 'similar'), 1)
-  assert.equal(scoreQuestion(money('mp-risk-feedback'), 'women'), 0)
   assert.equal(scoreQuestion(money('mp-power-match'), 'three-quarters'), 1)
   assert.equal(scoreQuestion(money('mp-power-match'), '71'), undefined)
   assert.equal(scoreQuestion(money('mp-motherhood'), 'persists'), 1)
 })
 
-test('the working week is an unscored discovery', () => {
+test('the working week scores the prediction, never the personal week', () => {
   const week = money('mp-week-ideal')
-  assert.equal(isScored(week), false)
-  assert.equal(scoreQuestion(week, '3.5,4'), 0)
-  assert.equal(scoreQuestion(week, '5.5,4'), undefined)
-  assert.equal(scoreQuestion(week, 'women-more|3.5,4'), undefined)
+  assert.equal(isScored(week), true)
+  assert.equal(scoreQuestion(week, 'father-more|3.5,4'), 1)
+  assert.equal(scoreQuestion(week, 'father-more|5,0'), 1)
+  assert.equal(scoreQuestion(week, 'equal|3.5,4'), 0)
+  assert.equal(scoreQuestion(week, 'father-more'), undefined)
+  assert.equal(scoreQuestion(week, '3,2'), undefined, 'a pick saved when the question was unscored is not counted')
+  assert.equal(money('mp-risk-feedback'), undefined)
 })
 
-test('a perfect Money, ambition & power run scores 8 of 8 across 9 discoveries', () => {
+test('a perfect Money, ambition & power run scores 8 of 8', () => {
   const perfect: Record<string, string> = { 'mp-leader': 'men,women,similar', 'mp-negotiate-outcome': 'similar', 'mp-compete-verbal': 'negligible',
-    'mp-risk-feedback': 'similar', 'mp-assertive': 'hiring', 'mp-week-ideal': '4,3', 'mp-leisure': '30,21', 'mp-motherhood': 'persists', 'mp-power-match': 'three-quarters' }
+    'mp-assertive': 'hiring', 'mp-week-ideal': 'father-more|4,3', 'mp-leisure': '30,21', 'mp-motherhood': 'persists', 'mp-power-match': 'three-quarters' }
   let progress: DiscoveryProgress = {}
   for (const [id, pick] of Object.entries(perfect)) progress = recordAnswer(progress, CHAPTER_QUESTIONS[id], pick, quiz.edition)
   const questions = chapterQuestions(quiz, 'money-ambition-power')
   const answers = chapterAnswers(progress, questions, quiz.edition)
-  assert.equal(questions.length, 9)
-  assert.equal(answers.length, 9)
+  assert.equal(questions.length, 8)
+  assert.equal(answers.length, 8)
   assert.equal(maxPoints(questions), 8)
   assert.equal(totalPoints(answers), 8)
   assert.equal(formatPoints(1 / 3), '0.33')
