@@ -491,7 +491,7 @@ function ChapterPlayer({ quiz, chapter, themed, navigate, selected, mode }: { qu
       <AnimatePresence mode="wait">
         <motion.article key={`${question.id}-${round}`} className="discovery-reading ch-question"
           initial={reduce ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -24 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
-          <p className="discovery-kicker">Question {index + 1} of {total} · {question.short}</p>
+          <p className="discovery-kicker">Question {index + 1} of {total} · {quiz.titleInHeader ? chapter.title : question.short}</p>
           <h1 ref={headline} tabIndex={-1}>{question.question}</h1>
           {!(question.kind === 'choice' && (question.warmup || question.study)) && question.kind !== 'week' && <p className="ch-prompt">{question.prompt}</p>}
           {question.kind === 'choice' && <ChoiceInput question={question} pick={answer?.pick} onPick={onPick} />}

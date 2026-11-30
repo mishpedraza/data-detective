@@ -42,6 +42,8 @@ export interface Quiz {
   format?: 'chapter'
   /** Also offers browsing every discovery without scoring. */
   browse?: boolean
+  /** The question header names the quiz instead of each question's topic. */
+  titleInHeader?: true
   attemptKey: string
   resultKey: string
   chapters: readonly QuizChapter[]
@@ -57,6 +59,7 @@ export const QUIZZES: readonly Quiz[] = [
     edition: DISCOVERY_QUIZ_EDITION,
     format: 'chapter',
     browse: true,
+    titleInHeader: true,
     // Original keys, so existing players keep their answers and last result.
     attemptKey: 'data-detective.challenge.v1',
     resultKey: 'data-detective.challenge.last-result.v1',
