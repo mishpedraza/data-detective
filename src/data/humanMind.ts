@@ -142,7 +142,7 @@ export const MIND_QUESTIONS: readonly ChapterQuestion[] = [
       { id: 'no', label: 'No, it wasn’t' },
     ],
     answer: 'no',
-    finding: '“Sleep” was never there. Yet 84% of people in a recent study said they’d seen words like it.',
+    finding: '“Sleep” was never there. Yet in a recent study, people said they’d seen 84% of missing words like it.',
     takeaway: 'That’s almost as often as words they really had seen (86%). Each word quietly brings related ones to mind, so the missing word ends up feeling familiar. That isn’t a fault: memory stores the meaning of what you saw, not an exact copy. If you said yes, you remembered the gist.',
     visual: 'lure',
     evidence: {

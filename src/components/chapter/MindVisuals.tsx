@@ -160,7 +160,7 @@ function LureVisual({ pick }: { pick?: string }) {
         {SLEEP_LIST.map((word, i) => <span key={word} style={{ '--i': i } as CSSProperties}>{word}</span>)}
         <motion.strong initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={t(0.6, 0.9)}>sleep</motion.strong>
       </div>
-      {pick && <p className="v-hm-aside">{pick === 'yes' ? 'You said “sleep” was there. It wasn’t, and most people in the study felt the same.' : 'You said “sleep” wasn’t there. Right: it never appeared, though most people in the study said it had.'}</p>}
+      {pick && <p className="v-hm-aside">{pick === 'yes' ? 'You said “sleep” was there. It wasn’t, but people in the study made the same mistake for 84% of words like it.' : 'You said “sleep” wasn’t there. Right: it never appeared, though people in the study said they’d seen 84% of words like it.'}</p>}
       <p className="v-kicker">Said “I saw it”, out of 20</p>
       <ul className="v-hm-rows" aria-label="Share of words people said they had seen">
         {rows.map(({ label, value, tone }) => (
