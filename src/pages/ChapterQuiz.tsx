@@ -399,7 +399,10 @@ function ChapterPlayer({ quiz, chapter, themed, navigate, selected, mode }: { qu
   const index = Math.min(requested < 0 ? lastReachable : requested, lastReachable)
   const question = questions[index]
   const answer = answers.find(({ id }) => id === question.id)
-  const view = (mode === 'results' || mode === 'review' || (!current && !mode)) && complete ? 'results' : 'question'
+  // A results link opened before every question was answered resumes play; keep showing reveals until the player asks for results.
+  const [resumedFromResults] = useState(() => (mode === 'results' || mode === 'review') && !complete)
+  const [resultsRequested, setResultsRequested] = useState(false)
+  const view = (mode === 'results' || mode === 'review' || (!current && !mode)) && complete && (!resumedFromResults || resultsRequested) ? 'results' : 'question'
   // Opening a card replaces the focused link, so start on the question heading.
   const focusNext = useRef(true)
   const reduce = useReducedMotion()
@@ -518,7 +521,7 @@ function ChapterPlayer({ quiz, chapter, themed, navigate, selected, mode }: { qu
           <div className="challenge-navigation">
             {index > 0 && <button className="discovery-contents-trigger" type="button" onClick={() => goTo(index - 1)}>← Previous</button>}
             {answer && <button className="challenge-primary challenge-continue" type="button"
-              onClick={() => next ? goTo(index + 1) : navigate(link({ mode: 'results' }))}>
+              onClick={() => { if (next) return goTo(index + 1); setResultsRequested(true); navigate(link({ mode: 'results' })) }}>
               {next ? 'Next question →' : 'See my results →'}
             </button>}
           </div>

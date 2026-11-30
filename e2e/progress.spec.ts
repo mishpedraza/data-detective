@@ -150,6 +150,19 @@ test('Housing: a finished run with the retired hs-ratio answer resumes at the ne
   await expect(page.locator('.ch-verdict')).toHaveClass(/is-right/)
 })
 
+test('Housing: an old results link resumes at the new question and still shows its reveal', async ({ page }) => {
+  const housing = CHAPTERS.find(({ chapter }) => chapter.id === 'why-so-expensive')!
+  const { ['hs-affordability']: _, ...rest } = seedProgress(housing, 'correct')
+  await seedStorage(page, { [housing.quiz.attemptKey]: { ...rest, 'hs-ratio': { pick: '40', edition: housing.quiz.edition } } })
+  await page.goto(chapterUrl(housing, { mode: 'results' }))
+  await expect(kicker(page)).toContainText('Question 5 of 8')
+  await page.getByRole('button', { name: /less affordable in Spain but more affordable in Germany/ }).click()
+  await expect(page.locator('.ch-verdict')).toHaveClass(/is-right/)
+  await expect(page.getByRole('button', { name: 'Since 1980' })).toBeVisible()
+  await page.getByRole('button', { name: 'Next question →' }).click()
+  await expect(kicker(page)).toContainText('Question 6 of 8')
+})
+
 test('Housing: an old hs-ratio link opens the housing chapter', async ({ page }) => {
   const housing = CHAPTERS.find(({ chapter }) => chapter.id === 'why-so-expensive')!
   await page.goto(`/#/discover?quiz=${housing.quiz.id}&q=hs-ratio&mode=challenge`)
