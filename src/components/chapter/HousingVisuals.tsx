@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ChapterQuestion } from '../../data/menWomen'
-import { AIRBNB, CHAIN, PERMITS, RATIO, VACANT } from '../../data/housing'
+import { AFFORDABILITY, AIRBNB, BURDEN, CHAIN, PERMITS, SHORTFALL, STARTS, VACANT } from '../../data/housing'
 import { parseEstimate } from '../../lib/chapterScore'
 import { useTiming } from './motion'
 
@@ -119,19 +119,67 @@ function TwoStudiesVisual() {
   )
 }
 
-/** Q5: verified benchmark years only, 1990s = 100. */
-function RatioVisual() {
+const signed = (value: number, unit = '%') => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toLocaleString('en')}${unit}`
+
+/** Bars growing left (negative) or right (positive) from a shared zero line. */
+function Diverging({ rows, max, unit = '%', label }: { rows: readonly { id: string; label: string; value: number }[]; max: number; unit?: string; label: string }) {
   const t = useTiming()
   return (
-    <div className="v-hs-ratio" role="img" aria-label="House price to income ratio, 1990s = 100: 2007 about 171, 2025 140.">
-      {RATIO.map(({ year, value, note }, i) => (
-        <div key={year} className="v-hs-col">
-          <strong>{value}</strong>
-          <motion.i initial={{ height: 0 }} animate={{ height: `${(value / 180) * 10}rem` }} transition={t(0.2 + i * 0.25, 0.8)} />
-          <span>{year}</span><small>{note}</small>
-        </div>
+    <ul className="v-hs-diverge" role="img" aria-label={label}>
+      {rows.map(({ id, label: name, value }, i) => (
+        <li key={id} className={value < 0 ? 'is-down' : 'is-up'}>
+          <span className="v-hs-bar-label">{name}</span>
+          <span className="v-hs-axis">
+            <motion.i style={{ [value < 0 ? 'right' : 'left']: '50%' }} initial={{ width: 0 }} animate={{ width: `${(Math.abs(value) / max) * 50}%` }} transition={t(0.2 + i * 0.2, 0.8)} />
+          </span>
+          <strong>{signed(value, unit)}</strong>
+        </li>
       ))}
-      <p className="v-note">Price-to-income ratio, 1990s = 100. Only these benchmark years are shown; 2007 is calculated from the report.</p>
+    </ul>
+  )
+}
+
+const AFFORD_VIEWS = [
+  { id: 'change', label: 'Since 1980' },
+  { id: 'why', label: 'Why Spain?' },
+  { id: 'repay', label: 'Buying vs repaying' },
+] as const
+
+/** Q5: change in prices relative to income since 1980, then the context behind Spain's path. */
+function AffordabilityVisual() {
+  const [view, setView] = useState<(typeof AFFORD_VIEWS)[number]['id']>('change')
+  return (
+    <div className="v-hs-afford">
+      <div className="v-toggle" role="group" aria-label="Show">
+        {AFFORD_VIEWS.map(({ id, label }) => <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>)}
+      </div>
+      {view === 'change' && <>
+        <p className="v-kicker">House prices relative to household income, change 1980–2025</p>
+        <Diverging max={100} rows={AFFORDABILITY} label="Change in house prices relative to household income, 1980 to 2025: Spain +88.6%, euro area +10%, Germany −39.3%." />
+        <p className="v-note">← More affordable · Less affordable →. This shows how each country changed since 1980, not which one has cheaper homes today.</p>
+      </>}
+      {view === 'why' && <>
+        <ul className="v-hs-reasons">
+          <li><strong>Before 2008:</strong> a huge building and property boom, fuelled by fast credit growth.</li>
+          <li><strong>After the crash:</strong> construction collapsed and has recovered only partly.</li>
+          <li><strong>Since then:</strong> demand came back faster than building. Population growth, much of it from immigration, added to it, along with the pull of big cities, tourism and purchases by non-residents.</li>
+        </ul>
+        <p className="v-kicker">Homes started in Spain per year</p>
+        <Bars max={800} unit="k" rows={STARTS.map(({ year, value, note }) => ({ label: `${year} · ${note}`, value: Math.round(value / 1000), tone: year === '2025' ? 'strong' : undefined }))} />
+        <p className="v-note">Starts, not completions: Banco de España publishes a consistent annual series for starts. 92,000 homes were completed in 2025.</p>
+        <p className="v-kicker">New homes vs new households, 2021–2025</p>
+        <Diverging max={5} rows={SHORTFALL} label="Housing surplus or shortfall 2021 to 2025, as a share of households: Spain −3.7%, Germany +0.5%." />
+        <p className="v-note">Surplus or shortfall as a % of 2025 households. Spain counts completed homes; Germany counts homes permitted two years earlier, so the two are only roughly comparable. These recent factors don’t explain the whole 45-year divergence.</p>
+      </>}
+      {view === 'repay' && <>
+        <div className="v-hs-burden" role="table" aria-label="Spain: house price and mortgage payment relative to household income">
+          <div role="row" className="v-hs-burden-head"><span role="columnheader" /><span role="columnheader">Price, in years of income</span><span role="columnheader">First-year mortgage payment</span></div>
+          {BURDEN.map(({ year, years, payment }) => (
+            <div role="row" key={year}><span role="rowheader">{year}</span><span role="cell">{years} years</span><span role="cell">{payment}% of income</span></div>
+          ))}
+        </div>
+        <p className="v-note">Spain, average home and gross household income. In 1990, mortgage rates were far higher, so monthly payments took a bigger share of income even though prices were lower. Today a higher price means a bigger deposit to save. Lower rates don’t make a mortgage easier to get: banks still require savings for the deposit and income to cover the payment.</p>
+      </>}
     </div>
   )
 }
@@ -192,7 +240,7 @@ export function HousingVisual({ question, pick }: { question: ChapterQuestion; p
     case 'rentcontrol': return <RentControlVisual />
     case 'airbnb': return <AirbnbVisual question={question} pick={pick} />
     case 'twostudies': return <TwoStudiesVisual />
-    case 'ratio': return <RatioVisual />
+    case 'affordability': return <AffordabilityVisual />
     case 'vacant': return <VacantVisual />
     case 'permits': return <PermitsVisual question={question} pick={pick} />
     case 'auckland': return <AucklandVisual />

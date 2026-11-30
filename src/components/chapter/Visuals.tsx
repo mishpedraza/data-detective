@@ -287,7 +287,7 @@ export function FindingVisual({ question, pick }: { question: ChapterQuestion; p
     case 'rentcontrol':
     case 'airbnb':
     case 'twostudies':
-    case 'ratio':
+    case 'affordability':
     case 'vacant':
     case 'permits':
     case 'auckland':
@@ -297,7 +297,7 @@ export function FindingVisual({ question, pick }: { question: ChapterQuestion; p
     case 'ceiling': case 'rank': case 'smarts': case 'ambition': case 'youth': case 'giving': case 'choiceset':
       return <HappinessVisual question={question} pick={pick} />
     case 'lumpsum': case 'funds': case 'fees': case 'gap': case 'cashless': case 'predictors':
-      return <MoneySkillsVisual question={question} pick={pick} />
+      return <MoneySkillsVisual question={question} />
     case 'halfstory': case 'aistory': case 'humble': case 'news': case 'lure': case 'lies': case 'ideas':
       return <MindVisual question={question} pick={pick} />
     case 'fitfat': case 'sleepweek': case 'warrior': case 'bursts': case 'steps': case 'vitamins': case 'alcohol':

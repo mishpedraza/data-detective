@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { quizById, quizQuestions } from '../src/data/quizzes'
-import { HOUSING_QUESTIONS } from '../src/data/housing'
-import { CHAPTER_QUESTIONS } from '../src/data/chapterQuestions'
+import { AFFORDABILITY, HOUSING_QUESTIONS } from '../src/data/housing'
+import { CHAPTER_QUESTIONS, QUESTION_ALIASES } from '../src/data/chapterQuestions'
 import { scoreQuestion } from '../src/lib/chapterScore'
 
 test('Housing & Cities plays "Why is housing so expensive?" as an 8-question chapter', () => {
@@ -39,8 +39,16 @@ test('housing answers match the audited sources', () => {
   assert.equal(answer('hs-rentcontrol'), 'down')
   assert.equal(answer('hs-airbnb'), 1.9)
   assert.equal(answer('hs-catalonia'), 'differ')
-  assert.equal(answer('hs-ratio'), '40')
+  assert.equal(answer('hs-affordability'), 'spain')
   assert.equal(answer('hs-vacant'), 'small')
   assert.equal(answer('hs-permits'), 57)
   assert.equal(answer('hs-auckland'), '23l')
+})
+
+test('affordability question matches Banco de España Table 2.3 and replaces hs-ratio', () => {
+  assert.deepEqual(AFFORDABILITY.map(({ value }) => value), [88.6, 10.0, -39.3])
+  assert.equal(HOUSING_QUESTIONS.length, 8)
+  assert.equal(HOUSING_QUESTIONS[4].id, 'hs-affordability')
+  assert.equal(CHAPTER_QUESTIONS['hs-ratio'], undefined)
+  assert.equal(QUESTION_ALIASES['hs-ratio'], 'hs-affordability')
 })

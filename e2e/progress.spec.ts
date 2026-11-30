@@ -25,6 +25,36 @@ test('Human Mind: a false-memory answer saved with the old two steps is asked ag
   await expect(kicker(page)).toContainText(`Question ${at + 2} of ${chapter.questions.length}`)
 })
 
+test('Money skills: a card-or-cash answer saved with the old warm-up is asked again as one scored question', async ({ page }) => {
+  const chapter = CHAPTERS.find(({ questions }) => questions.some(({ id }) => id === 'mm-cashless'))!
+  const at = chapter.questions.findIndex(({ id }) => id === 'mm-cashless')
+  const progress = seedProgress(chapter, 'correct')
+  await seedStorage(page, { [chapter.quiz.attemptKey]: { ...progress, 'mm-cashless': { pick: 'cashless|yes', edition: chapter.quiz.edition } } })
+  await page.goto(chapterUrl(chapter))
+  await expect(kicker(page)).toContainText(`Question ${at + 1} of ${chapter.questions.length}`)
+  await expect(page.locator('.ch-warmup')).toHaveCount(0)
+  await page.getByRole('group', { name: 'Your prediction' }).getByRole('button', { name: /We spend more when paying by card/ }).click()
+  await expect(page.locator('.ch-verdict')).toHaveClass(/is-right/)
+  expect((await saved(page, chapter.quiz.attemptKey))['mm-cashless'].pick).toBe('cashless')
+  await page.getByRole('button', { name: 'Next question →' }).click()
+  await expect(kicker(page)).toContainText(`Question ${at + 2} of ${chapter.questions.length}`)
+})
+
+for (const target of [{ q: 'mm-wealth', mode: 'challenge' }, { mode: 'results' }] as Record<string, string>[]) {
+  test(`Money skills: an old ${target.q ? 'later-question' : 'results'} link replays the card-or-cash question and keeps its reveal`, async ({ page }) => {
+    const chapter = CHAPTERS.find(({ questions }) => questions.some(({ id }) => id === 'mm-cashless'))!
+    const at = chapter.questions.findIndex(({ id }) => id === 'mm-cashless')
+    await seedStorage(page, { [chapter.quiz.attemptKey]: { ...seedProgress(chapter, 'correct'), 'mm-cashless': { pick: 'cashless|yes', edition: chapter.quiz.edition } } })
+    await page.goto(chapterUrl(chapter, target))
+    await expect(kicker(page)).toContainText(`Question ${at + 1} of ${chapter.questions.length}`)
+    await page.getByRole('group', { name: 'Your prediction' }).getByRole('button', { name: /We spend more when paying by card/ }).click()
+    await expect(kicker(page)).toContainText(`Question ${at + 1} of ${chapter.questions.length}`)
+    await expect(page.locator('.ch-verdict')).toHaveClass(/is-right/)
+    await page.getByRole('button', { name: 'Next question →' }).click()
+    await expect(kicker(page)).toContainText(`Question ${at + 2} of ${chapter.questions.length}`)
+  })
+}
+
 for (const chapter of CHAPTERS) {
   const n = chapter.questions.length
   test.describe(chapter.name, () => {
@@ -155,6 +185,37 @@ test('Life by the numbers Q4: answering works over a pick saved before the quest
   await expect(page.locator('.ch-verdict')).toHaveClass(/is-right/)
   await page.getByRole('button', { name: 'Next question →' }).click()
   await expect(kicker(page)).toContainText('Question 5 of 9')
+})
+
+test('Housing: a finished run with the retired hs-ratio answer resumes at the new affordability question', async ({ page }) => {
+  const housing = CHAPTERS.find(({ chapter }) => chapter.id === 'why-so-expensive')!
+  const current = seedProgress(housing, 'correct')
+  const { ['hs-affordability']: _, ...rest } = current
+  await seedStorage(page, { [housing.quiz.attemptKey]: { ...rest, 'hs-ratio': { pick: '40', edition: housing.quiz.edition } } })
+  await page.goto(chapterUrl(housing, { mode: 'challenge' }))
+  await expect(kicker(page)).toContainText('Question 5 of 8')
+  await page.getByRole('button', { name: /less affordable in Spain but more affordable in Germany/ }).click()
+  await expect(page.locator('.ch-verdict')).toHaveClass(/is-right/)
+})
+
+test('Housing: an old results link resumes at the new question and still shows its reveal', async ({ page }) => {
+  const housing = CHAPTERS.find(({ chapter }) => chapter.id === 'why-so-expensive')!
+  const { ['hs-affordability']: _, ...rest } = seedProgress(housing, 'correct')
+  await seedStorage(page, { [housing.quiz.attemptKey]: { ...rest, 'hs-ratio': { pick: '40', edition: housing.quiz.edition } } })
+  await page.goto(chapterUrl(housing, { mode: 'results' }))
+  await expect(kicker(page)).toContainText('Question 5 of 8')
+  await page.getByRole('button', { name: /less affordable in Spain but more affordable in Germany/ }).click()
+  await expect(page.locator('.ch-verdict')).toHaveClass(/is-right/)
+  await expect(page.getByRole('button', { name: 'Since 1980' })).toBeVisible()
+  await page.getByRole('button', { name: 'Next question →' }).click()
+  await expect(kicker(page)).toContainText('Question 6 of 8')
+})
+
+test('Housing: an old hs-ratio link opens the housing chapter', async ({ page }) => {
+  const housing = CHAPTERS.find(({ chapter }) => chapter.id === 'why-so-expensive')!
+  await page.goto(`/#/discover?quiz=${housing.quiz.id}&q=hs-ratio&mode=challenge`)
+  await expect(kicker(page)).toContainText(`Question 1 of ${housing.questions.length}`)
+  await expect(page.locator('h1')).toHaveText(housing.questions[0].question)
 })
 
 test('Money, ambition & power: answers saved before the November revisions are not moved to other questions', async ({ page }) => {
