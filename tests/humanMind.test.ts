@@ -20,15 +20,20 @@ test('The Human Mind plays "How easily can your brain fool you?" as one chapter'
 
 test('personal exercises are never scored: only the research prediction counts', () => {
   const half = MIND_QUESTIONS.find(({ id }) => id === 'hm-halfstory')!
-  const lure = MIND_QUESTIONS.find(({ id }) => id === 'hm-lure')!
   assert.equal(scoreQuestion(half, 'same|merge'), 1)
   assert.equal(scoreQuestion(half, 'same|separate'), 1)
   assert.equal(scoreQuestion(half, 'less|merge'), 0)
   assert.equal(scoreQuestion(half, 'same'), undefined)
-  assert.equal(scoreQuestion(lure, 'most|yes'), 1)
-  assert.equal(scoreQuestion(lure, 'most|no'), 1)
-  assert.equal(scoreQuestion(lure, 'rare|yes'), 0)
-  assert.equal(scoreQuestion(lure, 'most|maybe'), undefined)
+})
+
+test('Q5 false memory: read the list, then one scored recognition question', () => {
+  const lure = MIND_QUESTIONS.find(({ id }) => id === 'hm-lure')!
+  assert.ok(lure.kind === 'choice' && !lure.warmup)
+  assert.equal(lure.study?.words, SLEEP_LIST)
+  assert.equal(scoreQuestion(lure, 'no'), 1)
+  assert.equal(scoreQuestion(lure, 'yes'), 0)
+  // Answers saved with the old two-step version are asked again.
+  assert.equal(scoreQuestion(lure, 'most|yes'), undefined)
 })
 
 test('Human Mind figures match the audited sources', () => {

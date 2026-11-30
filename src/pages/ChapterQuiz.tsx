@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import type { ChapterQuestion, ChoiceQuestion, Side, Warmup } from '../data/menWomen'
 import { QUIZZES, hasChapterList, quizQuestions, type Quiz, type QuizChapter } from '../data/quizzes'
 import { DESTINATIONS } from '../data/moneyHappiness'
-import { SLEEP_LIST } from '../data/humanMind'
 import { QUESTION_ALIASES } from '../data/chapterQuestions'
 import { StorySources } from '../components/StoryEvidence'
 import { FindingVisual } from '../components/chapter/Visuals'
@@ -124,31 +123,17 @@ function HolidayWarmup({ prompt, value, onDone }: { prompt: string; value?: stri
   )
 }
 
-const RECALL = [{ id: 'yes', label: 'Yes, it was there' }, { id: 'no', label: 'No, it wasn’t' }] as const
-
-function WordsWarmup({ prompt, value, onDone }: { prompt: string; value?: string; onDone?: (warm: string) => void }) {
+function StudyList({ prompt, words, onDone }: { prompt: string; words: readonly string[]; onDone: () => void }) {
   const reduce = useReducedMotion()
-  const locked = value !== undefined
-  const [read, setRead] = useState(locked)
   return (
     <div className="ch-warmup">
-      <p className="ch-warmup-kicker">Not scored</p>
-      <p className="ch-warmup-prompt">{read ? 'Without looking back: was the word “sleep” on the list?' : prompt}</p>
-      {!read && <>
-        <ul className="hm-words" aria-label="Word list">
-          {SLEEP_LIST.map((word, i) => (
-            <motion.li key={word} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={reduce ? { duration: 0 } : { delay: 0.2 + i * 0.32, duration: 0.45 }}>{word}</motion.li>
-          ))}
-        </ul>
-        <button type="button" className="challenge-primary ch-reveal" onClick={() => setRead(true)}>I’ve read them →</button>
-      </>}
-      {read && <div className={`ch-options${locked ? ' is-revealed' : ''}`} role="group" aria-label="Was sleep on the list?">
-        {RECALL.map(({ id, label }, i) => (
-          <button key={id} type="button" className={`ch-option${locked ? id === value ? ' is-chosen' : ' is-other' : ''}`} disabled={locked} aria-pressed={value === id} onClick={() => onDone?.(id)}>
-            <span className="ch-letter" aria-hidden="true">{String.fromCharCode(65 + i)}</span><span>{label}</span>
-          </button>
+      <p className="ch-warmup-prompt">{prompt}</p>
+      <ul className="hm-words" aria-label="Word list">
+        {words.map((word, i) => (
+          <motion.li key={word} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={reduce ? { duration: 0 } : { delay: 0.2 + i * 0.32, duration: 0.45 }}>{word}</motion.li>
         ))}
-      </div>}
+      </ul>
+      <button type="button" className="challenge-primary ch-reveal" onClick={onDone}>I’ve read them →</button>
     </div>
   )
 }
@@ -156,7 +141,6 @@ function WordsWarmup({ prompt, value, onDone }: { prompt: string; value?: string
 function WarmupInput({ warmup, value, onDone, action = 'Continue →' }: { warmup: Warmup; value?: string; onDone?: (warm: string) => void; action?: string }) {
   const [days, setDays] = useState<[number?, number?]>([])
   const locked = value !== undefined
-  if (warmup.kind === 'words') return <WordsWarmup prompt={warmup.prompt} value={value} onDone={onDone} />
   if (warmup.kind === 'choice') return (
     <div className="ch-warmup">
       <p className="ch-warmup-kicker">Not scored</p>
@@ -191,11 +175,17 @@ function ChoiceInput({ question, pick, onPick }: { question: ChoiceQuestion; pic
   const saved = pick ? splitPick(pick) : undefined
   const [warm, setWarm] = useState<string>()
   const warmed = saved?.warm ?? warm
+  const [read, setRead] = useState(false)
+  const studied = !question.study || read || pick !== undefined
+  const asked = useRef<HTMLParagraphElement>(null)
+  useEffect(() => { if (read) asked.current?.focus({ preventScroll: true }) }, [read])
   return (
     <>
+      {question.study && !studied && <StudyList {...question.study} onDone={() => setRead(true)} />}
+      {question.study && studied && <p className="ch-prompt" ref={asked} tabIndex={-1}>{question.prompt}</p>}
       {question.warmup && <WarmupInput warmup={question.warmup} value={warmed} onDone={setWarm} />}
       {question.warmup && warmed !== undefined && <p className="ch-prompt">{question.prompt}</p>}
-      {(!question.warmup || warmed !== undefined) && <div className={`ch-options${pick ? ' is-revealed' : ''}`} role="group" aria-label="Your prediction">
+      {(!question.warmup || warmed !== undefined) && studied && <div className={`ch-options${pick ? ' is-revealed' : ''}`} role="group" aria-label="Your prediction">
         {question.options.map(({ id, label }, i) => {
           const state = !saved ? '' : id === question.answer ? ' is-answer' : id === saved.main ? ' is-pick' : ' is-other'
           return (
@@ -409,6 +399,11 @@ function ChapterPlayer({ quiz, chapter, themed, navigate, selected, mode }: { qu
   useEffect(() => {
     try { localStorage.setItem(quiz.attemptKey, JSON.stringify(attempt)) } catch { /* Storage is optional. */ }
   }, [attempt, quiz.attemptKey])
+  // A link past the next open question, or to results before finishing, plays that open question instead.
+  // Point the URL at it, so answering shows its reveal rather than jumping to the link's original target.
+  const stale = (!!selected && selected !== question.id) || ((mode === 'results' || mode === 'review') && !complete)
+  const playing = link({ q: question.id, mode: 'challenge' })
+  useEffect(() => { if (stale) window.location.replace(playing) }, [stale, playing])
   // The incoming heading mounts after the outgoing question's exit animation, so focus it on mount.
   const headline = (element: HTMLHeadingElement | null) => {
     if (element && focusNext.current) {
@@ -498,7 +493,7 @@ function ChapterPlayer({ quiz, chapter, themed, navigate, selected, mode }: { qu
           initial={reduce ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -24 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
           <p className="discovery-kicker">Question {index + 1} of {total} · {question.short}</p>
           <h1 ref={headline} tabIndex={-1}>{question.question}</h1>
-          {!(question.kind === 'choice' && question.warmup) && question.kind !== 'week' && <p className="ch-prompt">{question.prompt}</p>}
+          {!(question.kind === 'choice' && (question.warmup || question.study)) && question.kind !== 'week' && <p className="ch-prompt">{question.prompt}</p>}
           {question.kind === 'choice' && <ChoiceInput question={question} pick={answer?.pick} onPick={onPick} />}
           {question.kind === 'rows' && <RowsInput question={question} pick={answer?.pick} onPick={onPick} />}
           {question.kind === 'sliders' && <SlidersInput question={question} pick={answer?.pick} onPick={onPick} />}
