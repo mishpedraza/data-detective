@@ -19,6 +19,8 @@ export const finalValue = (amount: number, grossPct: number, feePct: number, yea
 /** Morningstar Mind the Gap 2026, Exhibit 4 (10 years to 31 Dec 2025). `timing`: Fulkerson et al. (2026), estimated on the 2025 edition's 2015–2024 sample. */
 export const GAP = { total: 9.9, investor: 8.7, stocks: { total: 13.3, investor: 12.8 }, funds: '23,000', timing: 0.1 } as const
 /** Simion & Sulka (2023), Table 7 column 7: standardised coefficients on (inverse hyperbolic sine) financial wealth. */
+/** Schomburgk, Belli & Hoffmann (2024): pooled Hedges' g (cashless vs cash) and predicted g by situation (Table 4). */
+export const CASHLESS = { g: 0.135, low: 0.068, high: 0.203, effects: 392, papers: 71, cards: 296, conspicuous: 0.55, usual: 0.22 } as const
 export const WEALTH = { n: 3743, planning: 0.222, selfControl: 0.106, numeracy: 0.101, planners: 54 } as const
 
 const feeGap = Math.round((finalValue(FEES.amount, FEES.gross, FEES.cheap, FEES.years) - finalValue(FEES.amount, FEES.gross, FEES.dear, FEES.years)) / 1000)
@@ -118,27 +120,22 @@ export const MM_QUESTIONS: readonly ChapterQuestion[] = [
     kind: 'choice',
     short: 'Card or cash',
     visual: 'cashless',
-    question: 'Does paying without cash make us spend more?',
-    warmup: {
-      kind: 'choice',
-      prompt: "First, picture it. You're buying a €3.50 coffee, paying by phone, and there's a €4 pastry by the till. Do you add it?",
-      options: [{ id: 'yes', label: 'Yes, why not' }, { id: 'no', label: 'No, just the coffee' }],
-    },
-    prompt: 'Researchers pooled studies comparing what people spend with cash and with cards, phones and other cashless payments. What did they find?',
+    question: 'Do we spend more when paying by card or in cash?',
+    prompt: 'Researchers pooled decades of studies comparing what people spend by card or phone with what they spend in cash.',
     options: [
-      { id: 'cash', label: 'People spend more with cash' },
-      { id: 'cashless', label: 'People spend more without cash' },
-      { id: 'same', label: 'Payment method makes no real difference' },
+      { id: 'cashless', label: 'We spend more when paying by card.' },
+      { id: 'cash', label: 'We spend more when paying in cash.' },
+      { id: 'same', label: 'There is no significant difference.' },
     ],
     answer: 'cashless',
-    finding: 'People spend a little more when they pay without cash.',
-    takeaway: 'Across 71 papers the effect was small but real. It was stronger for things other people see, and weaker for spending on others, like donations. It has shrunk over the years, perhaps as cards became normal. It is not just about borrowing: the features of the payment method did not explain the effect, so paying by debit card or phone is not the same as spending on credit.',
+    finding: 'By card, a little more. The effect is small but real.',
+    takeaway: `Across ${CASHLESS.effects} comparisons from ${CASHLESS.papers} papers, people spent more with cards and other cashless payments than with cash. The average gap was small, about ${CASHLESS.g.toFixed(2)} standard deviations, and studies varied a lot. It was far stronger for things other people see, all but vanished for spending on others, like donations, and has weakened over the years. It isn't just about borrowing: it showed up with debit cards and phones too.`,
     evidence: {
       citation: 'Schomburgk, Belli & Hoffmann (2024), Journal of Retailing',
       url: 'https://doi.org/10.1016/j.jretai.2024.05.003',
       sample: '392 effect sizes from 71 papers.',
-      method: 'Meta-analysis of studies comparing spending with cash and with cashless payments, and of what makes the difference larger or smaller.',
-      limitation: 'The average effect is small, and studies vary widely. Many are experiments with imagined purchases. The coffee question above is just for you and is not part of the research.',
+      method: `Meta-analysis of studies comparing spending with cash and with cashless payments. Average effect: Hedges' g = ${CASHLESS.g} (95% CI ${CASHLESS.low} to ${CASHLESS.high}), then a meta-regression of what makes it larger or smaller.`,
+      limitation: `Most studies are experiments, many with imagined purchases, and results vary widely. ${CASHLESS.cards} of the ${CASHLESS.effects} comparisons involved cards; the rest were phones and other cashless methods. Credit cards combine two features that together strengthened the effect.`,
     },
   },
   {

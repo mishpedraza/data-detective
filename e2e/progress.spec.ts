@@ -7,6 +7,21 @@ const saved = (page: import('@playwright/test').Page, key: string) =>
 const chaptersOf = (quizId: string) => CHAPTERS.filter(({ quiz }) => quiz.id === quizId)
 const others = (chapter: PlayableChapter) => chaptersOf(chapter.quiz.id).filter((other) => other !== chapter)
 
+test('Money skills: a card-or-cash answer saved with the old warm-up is asked again as one scored question', async ({ page }) => {
+  const chapter = CHAPTERS.find(({ questions }) => questions.some(({ id }) => id === 'mm-cashless'))!
+  const at = chapter.questions.findIndex(({ id }) => id === 'mm-cashless')
+  const progress = seedProgress(chapter, 'correct')
+  await seedStorage(page, { [chapter.quiz.attemptKey]: { ...progress, 'mm-cashless': { pick: 'cashless|yes', edition: chapter.quiz.edition } } })
+  await page.goto(chapterUrl(chapter))
+  await expect(kicker(page)).toContainText(`Question ${at + 1} of ${chapter.questions.length}`)
+  await expect(page.locator('.ch-warmup')).toHaveCount(0)
+  await page.getByRole('group', { name: 'Your prediction' }).getByRole('button', { name: /We spend more when paying by card/ }).click()
+  await expect(page.locator('.ch-verdict')).toHaveClass(/is-right/)
+  expect((await saved(page, chapter.quiz.attemptKey))['mm-cashless'].pick).toBe('cashless')
+  await page.getByRole('button', { name: 'Next question →' }).click()
+  await expect(kicker(page)).toContainText(`Question ${at + 2} of ${chapter.questions.length}`)
+})
+
 for (const chapter of CHAPTERS) {
   const n = chapter.questions.length
   test.describe(chapter.name, () => {

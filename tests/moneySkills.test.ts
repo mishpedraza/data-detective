@@ -63,7 +63,9 @@ test('money estimates score 1, ½ or 0 and the cash warmup is required', () => {
   assert.equal(scoreQuestion(byId('mm-fees'), '150'), 1)
   assert.equal(scoreQuestion(byId('mm-fees'), '120'), 0.5)
   assert.equal(scoreQuestion(byId('mm-fees'), '50'), 0)
-  assert.equal(scoreQuestion(byId('mm-cashless'), 'cashless|yes'), 1)
-  assert.equal(scoreQuestion(byId('mm-cashless'), 'cash|no'), 0)
-  assert.equal(scoreQuestion(byId('mm-cashless'), 'cashless'), undefined)
+  assert.equal(scoreQuestion(byId('mm-cashless'), 'cashless'), 1)
+  assert.equal(scoreQuestion(byId('mm-cashless'), 'cash'), 0)
+  // A pick saved with the retired warm-up no longer counts, so the question is asked again.
+  assert.equal(scoreQuestion(byId('mm-cashless'), 'cashless|yes'), undefined)
+  assert.equal(byId('mm-cashless').warmup, undefined)
 })
