@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { DISCOVER_TEASERS } from '../data/discoverEdition'
 import { DiscoveryInteraction } from '../components/DiscoveryInteraction'
-import { quizQuestions, type Quiz } from '../data/quizzes'
+import { browseQuestions, type Quiz } from '../data/quizzes'
 import { DISCOVERY_PROGRESS_KEY, readDiscoveryProgress, revealDiscovery } from '../lib/discoveryProgress'
 import { hrefFor } from '../lib/route'
 import { track } from '../lib/analytics'
@@ -10,7 +10,7 @@ const controls = 'a, button, input, select, textarea, [contenteditable], .discov
 
 /** Browses every discovery of a quiz without scoring; the quiz itself plays in the chapter player. */
 export function Discover({ quiz, navigate, selected }: { quiz: Quiz; navigate: (href: string) => void; selected: string | null }) {
-  const questions = useMemo(() => quizQuestions(quiz), [quiz])
+  const questions = useMemo(() => browseQuestions(quiz), [quiz])
   const link = useCallback((params: Record<string, string> = {}) => hrefFor('discover', { quiz: quiz.id, ...params }), [quiz.id])
   const [progress, setProgress] = useState(readDiscoveryProgress)
   const dialog = useRef<HTMLDialogElement>(null)

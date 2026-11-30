@@ -42,10 +42,15 @@ export interface Quiz {
   format?: 'chapter'
   /** Also offers browsing every discovery without scoring. */
   browse?: boolean
+  /** Browsing also keeps discoveries removed from play, so their links still open them. */
+  browseQuestionIds?: readonly string[]
   attemptKey: string
   resultKey: string
   chapters: readonly QuizChapter[]
 }
+
+/** Removed from the Life by the numbers quiz; their discovery pages stay browsable. */
+export const WORLD_REMOVED_IDS: readonly string[] = ['global-danger']
 
 export const QUIZZES: readonly Quiz[] = [
   {
@@ -60,13 +65,14 @@ export const QUIZZES: readonly Quiz[] = [
     // Original keys, so existing players keep their answers and last result.
     attemptKey: 'data-detective.challenge.v1',
     resultKey: 'data-detective.challenge.last-result.v1',
+    browseQuestionIds: EDITORIAL_QUESTIONS.map(({ id }) => id),
     chapters: [{
       id: 'main',
       title: 'Life by the numbers',
-      summary: 'Homes, work, family, crime and conflict. Nine beliefs, checked against the data.',
-      description: 'Homes, family, work, crime and conflict: nine common beliefs, checked against official statistics and research.',
+      summary: 'Homes, work, family and crime. Eight beliefs, checked against the data.',
+      description: 'Homes, family, work and crime: eight common beliefs, checked against official statistics and research.',
       minutes: 4,
-      questionIds: EDITORIAL_QUESTIONS.map(({ id }) => id),
+      questionIds: EDITORIAL_QUESTIONS.map(({ id }) => id).filter((id) => !WORLD_REMOVED_IDS.includes(id)),
     }],
   },
   {
@@ -175,11 +181,20 @@ export type QuizQuestion = { id: string; question: string; chapter: string }
 
 /** The playable questions of a quiz, in order across its chapters. */
 export function quizQuestions(quiz: Quiz): QuizQuestion[] {
-  return quiz.chapters.flatMap(({ id: chapter, questionIds }) => questionIds.flatMap((id) => {
+  return quiz.chapters.flatMap(({ id, questionIds }) => toQuestions(id, questionIds))
+}
+
+/** The discoveries a quiz's browser shows, including ones removed from play. */
+export function browseQuestions(quiz: Quiz): QuizQuestion[] {
+  return quiz.browseQuestionIds ? toQuestions(quiz.chapters[0].id, quiz.browseQuestionIds) : quizQuestions(quiz)
+}
+
+function toQuestions(chapter: string, questionIds: readonly string[]): QuizQuestion[] {
+  return questionIds.flatMap((id) => {
     const visual = CHAPTER_QUESTIONS[id]
     if (visual) return [{ id, chapter, question: visual.question }]
     const interaction = DISCOVER_TEASERS[id]?.interaction
     if (!interaction) return []
     return [{ id, chapter, question: EDITORIAL_QUESTIONS.find((entry) => entry.id === id)?.question ?? interaction.label }]
-  }))
+  })
 }
