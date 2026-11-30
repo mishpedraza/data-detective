@@ -43,3 +43,10 @@ test('an old link to a revised question opens its replacement and shows the reve
   await expect(page.locator('.ch-reveal-panel')).toBeVisible()
   await expect(kicker(page)).toContainText(`Question ${money.questions.length} of`)
 })
+
+test('an old link to the removed risk question opens Money, ambition & power', async ({ page }) => {
+  const money = CHAPTERS.find(({ chapter }) => chapter.id === 'money-ambition-power')!
+  await page.goto(`/#/discover?quiz=${money.quiz.id}&q=mp-risk-feedback&mode=challenge`)
+  await expect(kicker(page)).toContainText(`Question 1 of ${money.questions.length}`)
+  await expect(page.locator('h1')).toHaveText(money.questions[0].question)
+})

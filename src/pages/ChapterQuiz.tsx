@@ -328,7 +328,6 @@ function Results({ quiz, chapter, questions, attempt, restart, navigate, openQue
   const target = QUIZZES.find((entry) => entry.id !== quiz.id && quizQuestions(entry).length)
   const nextHref = nextInTheme && hrefFor('discover', { quiz: quiz.id, chapter: nextInTheme.chapter.id })
   const other = target && hrefFor('discover', { quiz: target.id })
-  const browse = hrefFor('discover', { quiz: quiz.id, mode: 'browse' })
   return (
     <section className="discovery-reading ch-results">
       <p className="discovery-kicker">{chapter.title} · Results</p>
@@ -364,11 +363,6 @@ function Results({ quiz, chapter, questions, attempt, restart, navigate, openQue
           track('another_quiz_started', { quiz_id: quiz.id, theme_id: quiz.id, chapter_id: chapter.id, target_quiz_id: target.id })
           navigate(other)
         }}>Try “{target.title}” →</a>}
-        {quiz.browse && <a className="discovery-link" href={browse} onClick={(event) => {
-          if (!plainClick(event)) return
-          event.preventDefault()
-          navigate(browse)
-        }}>Browse all discoveries →</a>}
         <button className="discovery-clue" type="button" onClick={restart}>Play again</button>
       </div>
     </section>

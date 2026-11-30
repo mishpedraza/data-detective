@@ -138,3 +138,20 @@ test('Life by the numbers Q4: answering works over a pick saved before the quest
   await page.getByRole('button', { name: 'Next question →' }).click()
   await expect(kicker(page)).toContainText('Question 5 of 9')
 })
+
+test('Money, ambition & power: answers saved before the November revisions are not moved to other questions', async ({ page }) => {
+  const money = CHAPTERS.find(({ chapter }) => chapter.id === 'money-ambition-power')!
+  const edition = money.quiz.edition
+  const current = seedProgress(money, 'correct')
+  const weekIndex = money.questions.findIndex(({ id }) => id === 'mp-week-ideal')
+  // A finished run from the previous version: a removed risk question and an unscored week pick.
+  const old = { ...current, 'mp-risk-feedback': { pick: 'similar', edition }, 'mp-week-ideal': { pick: '3,2', edition } }
+  await seedStorage(page, { [money.quiz.attemptKey]: old })
+  await page.goto('/')
+  const card = await cardFor(page, money)
+  await expect(card).toContainText('Resume quiz')
+  await expect(card).toContainText(`${money.questions.length - 1} of ${money.questions.length} answered`)
+  await card.click()
+  await expect(kicker(page)).toContainText(`Question ${weekIndex + 1} of ${money.questions.length}`)
+  await playChapter(page, money, () => 'correct', { from: weekIndex, to: weekIndex + 1, checkLayout: false })
+})

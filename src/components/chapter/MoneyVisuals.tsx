@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ChapterQuestion, RowsQuestion, Side, SlidersQuestion } from '../../data/menWomen'
-import { DOMINANCE_EFFECTS, MOTHERHOOD_INDEX, POWER_COMPARISONS, RISK_AGAIN, VERBAL_SHIFT, WEEK_PREFERENCES } from '../../data/moneyPower'
-import { parseRows, parseSliders, parseWeek } from '../../lib/chapterScore'
+import { DOMINANCE_EFFECTS, MOTHERHOOD_INDEX, POWER_COMPARISONS, VERBAL_SHIFT, WEEK_PREFERENCES } from '../../data/moneyPower'
+import { parseRows, parseSliders, parseWeek, splitPick } from '../../lib/chapterScore'
 import { useCount, useTiming } from './motion'
 
 const SAID: Record<Side, string> = { men: 'Men rated higher', similar: 'No significant difference', women: 'Women rated higher' }
@@ -103,37 +103,6 @@ function CompeteVisual() {
   )
 }
 
-/** Q4: choosing the risky pay again after good or bad news, for men and women alike. */
-function RiskVisual() {
-  const t = useTiming()
-  const rows = [
-    { label: 'After positive feedback', value: RISK_AGAIN.positive },
-    { label: 'After negative feedback', value: RISK_AGAIN.negative },
-  ]
-  return (
-    <div className="v-feedback">
-      <span className="v-kicker">Chose the risky pay again</span>
-      <div role="img" aria-label={rows.map(({ label, value }) => `${label}: ${value}%`).join('. ')}>
-        {rows.map(({ label, value }, i) => (
-          <div key={label} className="v-feedback-row">
-            <span>{label}</span>
-            <span className="v-pair-track"><motion.i initial={{ width: 0 }} animate={{ width: `${value}%` }} transition={t(0.2 + i * 0.5, 0.8)} /></span>
-            <strong>{value}%</strong>
-          </div>
-        ))}
-      </div>
-      <motion.p className="v-feedback-gender" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={t(1.3, 0.5)}>
-        <span className="v-men-text">Men</span> <b aria-hidden="true">=</b> <span className="v-women-text">Women</span>: no statistically significant difference in how they responded.
-      </motion.p>
-      <div className="v-insight">
-        <span className="v-kicker">Additional insight</span>
-        <p>In separate surveys, men reported more positive outcomes from risks they had taken at work, and were readier to take them again. These outcomes were self-reported, not independently verified.</p>
-      </div>
-      <p className="v-note">Of the {RISK_AGAIN.analysed} participants who first chose the risky pay.</p>
-    </div>
-  )
-}
-
 /** Q5: the same sentence, then how evaluations of the woman diverge. */
 function BacklashVisual() {
   const t = useTiming()
@@ -185,7 +154,7 @@ const leaning = (self: number, partner: number) => self > partner ? 'more days f
 /** Q6 (not scored): the player's ideal week next to what research participants wanted. */
 function WeekVisual({ pick }: { pick?: string }) {
   const t = useTiming()
-  const days = parseWeek(pick)
+  const days = parseWeek(pick ? splitPick(pick).warm : undefined)
   const [menSelf, menPartner, womenSelf, womenPartner] = WEEK_PREFERENCES.map(({ hours }) => asDays(hours))
   return (
     <div className="v-weeks">
@@ -321,7 +290,6 @@ export function MoneyVisual({ question, pick }: { question: ChapterQuestion; pic
     case 'leader': return question.kind === 'rows' ? <LeaderVisual question={question} pick={pick} /> : null
     case 'negotiate': return <NegotiateVisual />
     case 'compete': return <CompeteVisual />
-    case 'risk': return <RiskVisual />
     case 'backlash': return <BacklashVisual />
     case 'week': return <WeekVisual pick={pick} />
     case 'budget': return question.kind === 'sliders' ? <BudgetVisual question={question} pick={pick} /> : null

@@ -14,9 +14,6 @@ export const BREADWINNER_HOURS = [
 /** Markowsky & Beblo (2022), meta-regression: how much smaller the gender gap in entering competition is in verbal tasks than in lab maths contests among students, in percentage points. */
 export const VERBAL_SHIFT = '7–8'
 
-/** Morgenroth et al. (2022), Study 4: share choosing the risky pay again after each kind of feedback. */
-export const RISK_AGAIN = { positive: 94, negative: 64, analysed: 398 } as const
-
 /** Williams & Tiedens (2016): effect of dominance on evaluations of women relative to men (Cohen’s d). */
 export const DOMINANCE_EFFECTS = [
   { id: 'competence', label: 'Perceived competence', d: 0.02, k: 31 },
@@ -42,12 +39,14 @@ export const WEEK_PREFERENCES = [
 /** Galinsky et al. (2024): 102 meta-analytic gender differences compared with experimental effects of power. */
 export const POWER_COMPARISONS = { total: 102, same: 72, opposite: 8, none: 22 } as const
 
-/** Ids of questions replaced in the November 2026 revision, so old links open their successor. */
+/** Ids of questions replaced or removed in the November 2026 revisions, so old links still open this chapter. */
 export const MONEY_RETIRED_IDS: Readonly<Record<string, string>> = {
   'mp-negotiate': 'mp-negotiate-outcome',
   'mp-compete': 'mp-compete-verbal',
-  'mp-risk': 'mp-risk-feedback',
   'mp-week': 'mp-week-ideal',
+  // Removed without a replacement: open the question that now holds its place.
+  'mp-risk': 'mp-assertive',
+  'mp-risk-feedback': 'mp-assertive',
   'mp-power': 'mp-power-match',
 }
 
@@ -122,29 +121,6 @@ export const MONEY_QUESTIONS: readonly ChapterQuestion[] = [
     },
   },
   {
-    id: 'mp-risk-feedback',
-    kind: 'choice',
-    short: 'Risk',
-    question: 'Are women really more risk-averse at work?',
-    prompt: 'Researchers offered men and women a choice between guaranteed pay and a potentially higher, riskier payment. They then gave participants positive or negative feedback before offering them another choice. How did men and women respond?',
-    options: [
-      { id: 'men', label: 'Men were more willing to take risks regardless of previous outcomes.' },
-      { id: 'women', label: 'Women were more discouraged by negative feedback.' },
-      { id: 'similar', label: 'Men and women responded similarly to feedback.' },
-    ],
-    answer: 'similar',
-    finding: 'Feedback mattered. Gender didn’t.',
-    takeaway: 'After positive feedback, 94% chose the risky pay again. After negative feedback, 64% did. The experiment found no statistically significant difference between men and women, either in the first choice or in how they responded to feedback.',
-    visual: 'risk',
-    evidence: {
-      citation: 'Morgenroth, Ryan & Fine (2022), Psychology of Women Quarterly',
-      url: 'https://doi.org/10.1177/03616843221084048',
-      sample: 'Study 4: 677 US adults recruited online, most of them employed. The 398 who first chose the risky pay (199 women, 199 men) were analysed. The paper has five studies with 2,280 participants in total.',
-      method: 'Participants coded text for 10 minutes, paid either $0.01 a word or $0.05 a word only if their work was above average. A video “supervisor” then told each risk-taker, at random, that they had or hadn’t earned the bonus, before the next choice. The separate surveys asked people about risks they had taken at work and what happened.',
-      limitation: 'An online task, not a real job. No significant gender difference is not proof of none. The paper gives 94.12% and 63.98% but not the number of people in each feedback group. The survey outcomes are people’s own accounts, not independently verified.',
-    },
-  },
-  {
     id: 'mp-assertive',
     kind: 'choice',
     short: 'Assertiveness',
@@ -169,10 +145,20 @@ export const MONEY_QUESTIONS: readonly ChapterQuestion[] = [
   },
   {
     id: 'mp-week-ideal',
-    kind: 'week',
+    kind: 'choice',
     short: 'Working week',
     question: 'Do men and women want the same work–family balance?',
-    prompt: 'Imagine you and your partner have a young child. How many days a week would you ideally want each of you to work?',
+    prompt: 'Employed men and women in Sweden, the Netherlands and the UK were asked the same question in a survey experiment. On average, what did they prefer?',
+    warmup: {
+      kind: 'week',
+      prompt: 'First, just for you. Imagine you and your partner have a young child. How many days a week would you ideally want each of you to work?',
+    },
+    options: [
+      { id: 'equal', label: 'Both wanted to work about as much as their partner' },
+      { id: 'father-more', label: 'Men wanted to work more than their partner; women wanted their partner to work more than themselves' },
+      { id: 'mother-more', label: 'Women wanted to work more than their partner; men wanted their partner to work more than themselves' },
+    ],
+    answer: 'father-more',
     finding: 'For themselves, men and women wanted similar hours. For their partner, they didn’t.',
     takeaway: 'On average, men wanted to work more hours than their partner, while women wanted their partner to work more hours than themselves. Both leaned towards the father working more.',
     visual: 'week',
@@ -261,6 +247,6 @@ export const MONEY_CHAPTER = {
   id: 'money-ambition-power',
   title: 'Money, ambition & power',
   summary: 'Who negotiates harder, who takes more risks, and how do couples divide work?',
-  minutes: '6–8',
-  scoring: 'One point per question, 8 in total. Leadership: ⅓ point per correct prediction. Free time: ½ point per estimate within 2 hours, ¼ within 5. Working week is a personal discovery and isn’t scored.',
+  minutes: '5–7',
+  scoring: 'One point per question, 8 in total. Leadership: ⅓ point per correct prediction. Free time: ½ point per estimate within 2 hours, ¼ within 5. Your own working week isn’t scored.',
 }
