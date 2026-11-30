@@ -7,6 +7,24 @@ const saved = (page: import('@playwright/test').Page, key: string) =>
 const chaptersOf = (quizId: string) => CHAPTERS.filter(({ quiz }) => quiz.id === quizId)
 const others = (chapter: PlayableChapter) => chaptersOf(chapter.quiz.id).filter((other) => other !== chapter)
 
+test('Human Mind: a false-memory answer saved with the old two steps is asked again as one scored question', async ({ page }) => {
+  const chapter = CHAPTERS.find(({ questions }) => questions.some(({ id }) => id === 'hm-lure'))!
+  const at = chapter.questions.findIndex(({ id }) => id === 'hm-lure')
+  await seedStorage(page, { [chapter.quiz.attemptKey]: { ...seedProgress(chapter, 'correct'), 'hm-lure': { pick: 'most|yes', edition: chapter.quiz.edition } } })
+  await page.goto(chapterUrl(chapter))
+  await expect(kicker(page)).toContainText(`Question ${at + 1} of ${chapter.questions.length}`)
+  await expect(page.getByRole('list', { name: 'Word list' })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Your prediction' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'I’ve read them →' }).click()
+  await expect(page.getByRole('list', { name: 'Word list' })).toHaveCount(0)
+  await page.getByRole('group', { name: 'Your prediction' }).getByRole('button', { name: /No, it wasn’t/ }).click()
+  await expect(page.locator('.ch-verdict')).toHaveClass(/is-right/)
+  await expect(page.locator('.v-hm-aside')).toContainText('Right: it never appeared')
+  expect((await saved(page, chapter.quiz.attemptKey))['hm-lure'].pick).toBe('no')
+  await page.getByRole('button', { name: 'Next question →' }).click()
+  await expect(kicker(page)).toContainText(`Question ${at + 2} of ${chapter.questions.length}`)
+})
+
 test('Money skills: a card-or-cash answer saved with the old warm-up is asked again as one scored question', async ({ page }) => {
   const chapter = CHAPTERS.find(({ questions }) => questions.some(({ id }) => id === 'mm-cashless'))!
   const at = chapter.questions.findIndex(({ id }) => id === 'mm-cashless')

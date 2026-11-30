@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ChapterQuestion } from '../../data/menWomen'
 import { AI_STORIES, HALF_STORY, IDEAS, IDEAS_GROUPS, LIES, LURE, MERGE_CASE, NEWS, SLEEP_LIST } from '../../data/humanMind'
-import { splitPick } from '../../lib/chapterScore'
 import { useCount, useTiming } from './motion'
 
 function Dots({ total, on, cols, label, tone, soft = 0 }: { total: number; on: number; cols: number; label: string; tone: string; soft?: number }) {
@@ -150,7 +149,6 @@ function NewsVisual() {
 /** Q5: the list, the word that was never there, and how often it was “remembered”. */
 function LureVisual({ pick }: { pick?: string }) {
   const t = useTiming()
-  const warm = pick ? splitPick(pick).warm : undefined
   const rows = [
     { label: 'Words on the list', value: LURE.hits, tone: 'ink' },
     { label: '“Sleep”-type words, never shown', value: LURE.lure, tone: 'violet' },
@@ -162,7 +160,7 @@ function LureVisual({ pick }: { pick?: string }) {
         {SLEEP_LIST.map((word, i) => <span key={word} style={{ '--i': i } as CSSProperties}>{word}</span>)}
         <motion.strong initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={t(0.6, 0.9)}>sleep</motion.strong>
       </div>
-      {warm && <p className="v-hm-aside">{warm === 'yes' ? 'You said “sleep” was there. It wasn’t, and most people in the study felt the same.' : 'You said “sleep” wasn’t there. Right: it never appeared, though most people in the study said it had.'}</p>}
+      {pick && <p className="v-hm-aside">{pick === 'yes' ? 'You said “sleep” was there. It wasn’t, but people in the study made the same mistake for 84% of words like it.' : 'You said “sleep” wasn’t there. Right: it never appeared, though people in the study said they’d seen 84% of words like it.'}</p>}
       <p className="v-kicker">Said “I saw it”, out of 20</p>
       <ul className="v-hm-rows" aria-label="Share of words people said they had seen">
         {rows.map(({ label, value, tone }) => (

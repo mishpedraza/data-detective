@@ -50,14 +50,14 @@ export type Warmup =
   | { kind: 'week'; prompt: string }
   /** Pick from a short list, then a long one, then say which felt better to choose. */
   | { kind: 'holiday'; prompt: string }
-  /** Study a word list, then say whether one word was on it. */
-  | { kind: 'words'; prompt: string }
 
 export interface ChoiceQuestion extends Base {
   kind: 'choice'
   options: readonly { id: string; label: string }[]
   answer: string
   warmup?: Warmup
+  /** A list to read first; it disappears before the scored question. */
+  study?: { prompt: string; words: readonly string[] }
 }
 
 export interface RowsQuestion extends Base {

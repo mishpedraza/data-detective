@@ -135,16 +135,15 @@ export const MIND_QUESTIONS: readonly ChapterQuestion[] = [
   {
     id: 'hm-lure', kind: 'choice', short: 'False memory',
     question: 'Can you remember a word you never saw?',
-    warmup: { kind: 'words', prompt: 'First, just for you. Read these 15 words once. They’ll disappear.' },
-    prompt: 'In a recent memory study, people studied lists like this one. Later they saw a related word that had never been shown, like “sleep”. How often did they say they had seen it?',
+    study: { prompt: 'Read these 15 words once. They’ll disappear.', words: SLEEP_LIST },
+    prompt: 'Without looking back: was the word “sleep” on the list?',
     options: [
-      { id: 'rare', label: 'About 1 time in 10' },
-      { id: 'some', label: 'About 4 times in 10' },
-      { id: 'most', label: 'More than 8 times in 10' },
+      { id: 'yes', label: 'Yes, it was there' },
+      { id: 'no', label: 'No, it wasn’t' },
     ],
-    answer: 'most',
-    finding: 'More than 8 times in 10, almost as often as words they really had seen.',
-    takeaway: 'Each word quietly activates related ones, and the missing word ends up feeling familiar. That isn’t a fault: it’s how memory stores meaning rather than exact copies. If you said yes to “sleep”, you remembered the gist.',
+    answer: 'no',
+    finding: '“Sleep” was never there. Yet in a recent study, people said they’d seen 84% of missing words like it.',
+    takeaway: 'That’s almost as often as words they really had seen (86%). Each word quietly brings related ones to mind, so the missing word ends up feeling familiar. That isn’t a fault: memory stores the meaning of what you saw, not an exact copy. If you said yes, you remembered the gist.',
     visual: 'lure',
     evidence: {
       citation: 'Bayoud, Pierce & Gallo (2026), Memory & Cognition',
@@ -155,7 +154,7 @@ export const MIND_QUESTIONS: readonly ChapterQuestion[] = [
       ],
       sample: 'About 36 university students in the first experiment; the word list is the classic one from 1995.',
       method: 'People said “seen” to 86% of studied words and 84% of the missing related words, against 10% for missing words from lists they never studied. A 2025 study found 75%.',
-      limitation: 'Small student samples and word lists. It doesn’t mean memories of real events are this unreliable, and this exercise doesn’t test your memory.',
+      limitation: 'Small student samples and word lists. It doesn’t mean memories of real events are this unreliable, and one list can’t measure your own memory.',
     },
   },
   {

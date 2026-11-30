@@ -20,11 +20,6 @@ async function playWarmup(page: Page, question: ChapterQuestion) {
     await warm.getByRole('group', { name: 'Long list of 16 destinations' }).getByRole('button').first().click()
     await warm.getByRole('group', { name: 'Which list felt better' }).getByRole('button').first().click()
   }
-  if (kind === 'words') {
-    await expect(warm.getByRole('list', { name: 'Word list' })).toBeVisible()
-    await warm.getByRole('button', { name: 'I’ve read them →' }).click()
-    await warm.getByRole('button', { name: 'Yes, it was there' }).click()
-  }
 }
 
 /** Enters `pick` through the question's controls. */
@@ -38,6 +33,11 @@ export async function answer(page: Page, question: ChapterQuestion, pick: string
   }
   if (question.kind === 'choice') {
     await playWarmup(page, question)
+    if (question.study) {
+      await expect(page.getByRole('list', { name: 'Word list' })).toBeVisible()
+      await page.getByRole('button', { name: 'I’ve read them →' }).click()
+      await expect(page.getByRole('list', { name: 'Word list' })).toHaveCount(0)
+    }
     const main = pick.split('|')[0]
     const index = question.options.findIndex(({ id }) => id === main)
     const button = page.getByRole('group', { name: 'Your prediction' }).getByRole('button').nth(index)

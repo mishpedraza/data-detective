@@ -39,8 +39,7 @@ export function warmupPick(question: ChapterQuestion) {
   const { warmup } = question
   if (warmup.kind === 'choice') return warmup.options[0].id
   if (warmup.kind === 'week') return '0.5,0.5'
-  if (warmup.kind === 'holiday') return '0-0-s'
-  return 'yes'
+  return '0-0-s'
 }
 
 /** The stored pick for a strategy; `partial` falls back to wrong for single-answer questions. */
