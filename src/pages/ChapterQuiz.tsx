@@ -399,10 +399,7 @@ function ChapterPlayer({ quiz, chapter, themed, navigate, selected, mode }: { qu
   const index = Math.min(requested < 0 ? lastReachable : requested, lastReachable)
   const question = questions[index]
   const answer = answers.find(({ id }) => id === question.id)
-  // A results link opened before every question was answered resumes play; keep showing reveals until the player asks for results.
-  const [resumedFromResults] = useState(() => (mode === 'results' || mode === 'review') && !complete)
-  const [resultsRequested, setResultsRequested] = useState(false)
-  const view = (mode === 'results' || mode === 'review' || (!current && !mode)) && complete && (!resumedFromResults || resultsRequested) ? 'results' : 'question'
+  const view = (mode === 'results' || mode === 'review' || (!current && !mode)) && complete ? 'results' : 'question'
   // Opening a card replaces the focused link, so start on the question heading.
   const focusNext = useRef(true)
   const reduce = useReducedMotion()
@@ -412,6 +409,11 @@ function ChapterPlayer({ quiz, chapter, themed, navigate, selected, mode }: { qu
   useEffect(() => {
     try { localStorage.setItem(quiz.attemptKey, JSON.stringify(attempt)) } catch { /* Storage is optional. */ }
   }, [attempt, quiz.attemptKey])
+  // A link past the next open question, or to results before finishing, plays that open question instead.
+  // Point the URL at it, so answering shows its reveal rather than jumping to the link's original target.
+  const stale = (!!selected && selected !== question.id) || ((mode === 'results' || mode === 'review') && !complete)
+  const playing = link({ q: question.id, mode: 'challenge' })
+  useEffect(() => { if (stale) window.location.replace(playing) }, [stale, playing])
   // The incoming heading mounts after the outgoing question's exit animation, so focus it on mount.
   const headline = (element: HTMLHeadingElement | null) => {
     if (element && focusNext.current) {
@@ -521,7 +523,7 @@ function ChapterPlayer({ quiz, chapter, themed, navigate, selected, mode }: { qu
           <div className="challenge-navigation">
             {index > 0 && <button className="discovery-contents-trigger" type="button" onClick={() => goTo(index - 1)}>← Previous</button>}
             {answer && <button className="challenge-primary challenge-continue" type="button"
-              onClick={() => { if (next) return goTo(index + 1); setResultsRequested(true); navigate(link({ mode: 'results' })) }}>
+              onClick={() => next ? goTo(index + 1) : navigate(link({ mode: 'results' }))}>
               {next ? 'Next question →' : 'See my results →'}
             </button>}
           </div>
