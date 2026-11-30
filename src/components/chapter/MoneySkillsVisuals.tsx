@@ -1,8 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ChapterQuestion } from '../../data/menWomen'
-import { FEES, FUNDS, GAP, LUMP, WEALTH, finalValue } from '../../data/moneySkills'
-import { splitPick } from '../../lib/chapterScore'
+import { CASHLESS, FEES, FUNDS, GAP, LUMP, WEALTH, finalValue } from '../../data/moneySkills'
 import { useTiming } from './motion'
 
 const euro = (value: number) => `€${Math.round(value).toLocaleString('en-GB')}`
@@ -166,25 +165,23 @@ function GapVisual() {
 }
 
 /** Q5: the player's own answer, then the direction and moderators of the effect. */
-function CashlessVisual({ pick }: { pick?: string }) {
+function CashlessVisual() {
   const t = useTiming()
-  const warm = pick ? splitPick(pick).warm : undefined
   const notes = [
-    { tag: 'Stronger', text: 'for things other people can see' },
-    { tag: 'Weaker', text: 'for spending on others, like donations' },
+    { tag: 'Stronger', text: `for things other people can see (${CASHLESS.conspicuous} vs ${CASHLESS.usual} on the same scale)` },
+    { tag: 'Near zero', text: 'for spending on others, like donations' },
     { tag: 'Shrinking', text: 'in more recent studies' },
-    { tag: 'Not just credit', text: 'payment features did not explain it' },
+    { tag: 'Not just credit', text: 'it showed up with debit cards and phones too' },
   ]
   return (
     <div className="mm-cashless">
-      {warm && <p className="v-note">You said: <strong>{warm === 'yes' ? 'yes, add the pastry' : 'no, just the coffee'}</strong>.</p>}
-      <p className="v-kicker">Average effect across 71 papers</p>
-      <div className="mm-scale" role="img" aria-label="On average, people spent slightly more without cash: a small effect.">
-        <span>More with cash</span>
+      <p className="v-kicker">Average effect across {CASHLESS.effects} comparisons</p>
+      <div className="mm-scale" role="img" aria-label={`On average, people spent slightly more by card than in cash: a small effect of ${CASHLESS.g} standard deviations.`}>
+        <span>More in cash</span>
         <span className="mm-scale-track"><i className="mm-scale-mid" /><motion.i className="mm-scale-dot" initial={{ left: '50%' }} animate={{ left: '62%' }} transition={t(0.3, 0.8)} /></span>
-        <span>More without cash</span>
+        <span>More by card</span>
       </div>
-      <p className="v-note">Small but real. The dot shows the direction, not an exact size.</p>
+      <p className="v-note">Small but real: about {CASHLESS.g.toFixed(2)} standard deviations ({CASHLESS.low.toFixed(2)} to {CASHLESS.high.toFixed(2)}). The dot shows the direction, not an exact size.</p>
       <ul className="mm-tags">{notes.map(({ tag, text }) => <li key={tag}><strong>{tag}</strong> {text}</li>)}</ul>
     </div>
   )
@@ -215,13 +212,13 @@ function PredictorsVisual() {
   )
 }
 
-export function MoneySkillsVisual({ question, pick }: { question: ChapterQuestion; pick?: string }) {
+export function MoneySkillsVisual({ question }: { question: ChapterQuestion }) {
   switch (question.visual) {
     case 'lumpsum': return <LumpVisual />
     case 'funds': return <FundsVisual />
     case 'fees': return <FeesVisual />
     case 'gap': return <GapVisual />
-    case 'cashless': return <CashlessVisual pick={pick} />
+    case 'cashless': return <CashlessVisual />
     case 'predictors': return <PredictorsVisual />
     default: return null
   }
