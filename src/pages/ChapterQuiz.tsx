@@ -409,6 +409,11 @@ function ChapterPlayer({ quiz, chapter, themed, navigate, selected, mode }: { qu
   useEffect(() => {
     try { localStorage.setItem(quiz.attemptKey, JSON.stringify(attempt)) } catch { /* Storage is optional. */ }
   }, [attempt, quiz.attemptKey])
+  // A link past the next open question, or to results before finishing, plays that open question instead.
+  // Point the URL at it, so answering shows its reveal rather than jumping to the link's original target.
+  const stale = (!!selected && selected !== question.id) || ((mode === 'results' || mode === 'review') && !complete)
+  const playing = link({ q: question.id, mode: 'challenge' })
+  useEffect(() => { if (stale) window.location.replace(playing) }, [stale, playing])
   // The incoming heading mounts after the outgoing question's exit animation, so focus it on mount.
   const headline = (element: HTMLHeadingElement | null) => {
     if (element && focusNext.current) {
