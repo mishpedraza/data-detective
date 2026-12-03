@@ -180,11 +180,11 @@ test('Life by the numbers Q4: answering works over a pick saved before the quest
   const world = CHAPTERS.find(({ quiz }) => quiz.id === 'world')!
   await seedStorage(page, { [world.quiz.attemptKey]: { ...seedProgress(world, 'correct', 3), 'immigration-crime': { pick: 'Little or none', edition: world.quiz.edition } } })
   await page.goto(chapterUrl(world, { mode: 'challenge' }))
-  await expect(kicker(page)).toContainText('Question 4 of 9')
+  await expect(kicker(page)).toContainText('Question 4 of 8')
   await page.getByRole('button', { name: /The group that missed out/ }).click()
   await expect(page.locator('.ch-verdict')).toHaveClass(/is-right/)
   await page.getByRole('button', { name: 'Next question →' }).click()
-  await expect(kicker(page)).toContainText('Question 5 of 9')
+  await expect(kicker(page)).toContainText('Question 5 of 8')
 })
 
 test('Housing: a finished run with the retired hs-ratio answer resumes at the new affordability question', async ({ page }) => {
@@ -251,4 +251,20 @@ test('working week: an untouched calendar counts as 0 days and the question can 
   expect(stored['mp-week-ideal'].pick).toBe('father-more|2.5,0')
   await page.locator('.challenge-continue').click()
   await expect(kicker(page)).toContainText(`Question ${index + 2} of ${money.questions.length}`)
+})
+
+test('Life by the numbers: battle deaths is out of play, a saved answer to it is ignored, and its old link still opens the discovery', async ({ page }) => {
+  const world = CHAPTERS.find(({ quiz }) => quiz.id === 'world')!
+  expect(world.questions.map(({ id }) => id)).not.toContain('global-danger')
+  const edition = world.quiz.edition
+  await seedStorage(page, { [world.quiz.attemptKey]: { ...seedProgress(world, 'correct', 5), 'global-danger': { pick: 'They fell by more than half', edition } } })
+  await page.goto('/')
+  const card = await cardFor(page, world)
+  await expect(card).toContainText('Resume quiz')
+  await card.click()
+  await expect(kicker(page)).toContainText(`Question 6 of ${world.questions.length}`)
+  await playChapter(page, world, () => 'correct', { from: 5, checkLayout: false })
+  await expectScore(page, world.questions.length, world.questions.length)
+  await page.goto('/#/discover?quiz=world&q=global-danger')
+  await expect(page.locator('h1')).toHaveText('More armed conflicts were active in 2023. What happened to battle deaths?')
 })

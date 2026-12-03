@@ -5,14 +5,15 @@ import { DISCOVER_TEASERS, DISCOVERY_QUIZ_EDITION } from '../src/data/discoverEd
 import { EDITORIAL_QUESTIONS } from '../src/data/editorial'
 import { revealDiscovery, type DiscoveryProgress } from '../src/lib/discoveryProgress'
 
-test('all nine challenge answers use existing verified choices and first attempts', () => {
+test('all eight challenge answers use existing verified choices and first attempts', () => {
   let progress: DiscoveryProgress = {}
   for (const { id } of EDITORIAL_QUESTIONS) {
     const quiz = DISCOVER_TEASERS[id]!.interaction!
     progress = revealDiscovery(progress, id, quiz.answer, quiz.answer, DISCOVERY_QUIZ_EDITION)
     progress = revealDiscovery(progress, id, quiz.choices.find((choice) => choice !== quiz.answer)!, quiz.answer, DISCOVERY_QUIZ_EDITION)
   }
-  assert.equal(challengeAnswers(progress).length, 9)
+  assert.equal(challengeAnswers(progress).length, 8)
+  assert.ok(!challengeAnswers(progress).some(({ id }) => id === 'global-danger'))
   assert.ok(challengeAnswers(progress).every(({ correct }) => correct))
   assert.deepEqual(challengeAnswers({ 'generational-wealth': { pick: 'About as much', edition: DISCOVERY_QUIZ_EDITION } }), [])
 })

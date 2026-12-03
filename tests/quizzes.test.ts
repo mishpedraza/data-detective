@@ -26,7 +26,7 @@ test('the original quiz keeps its questions, edition and saved progress', () => 
   assert.equal(DEFAULT_QUIZ.edition, DISCOVERY_QUIZ_EDITION)
   assert.equal(CHALLENGE_KEY, 'data-detective.challenge.v1')
   assert.equal(RESULTS_KEY, 'data-detective.challenge.last-result.v1')
-  assert.deepEqual(quizQuestions(DEFAULT_QUIZ).map(({ id }) => id), EDITORIAL_QUESTIONS.map(({ id }) => id))
+  assert.deepEqual(quizQuestions(DEFAULT_QUIZ).map(({ id }) => id), EDITORIAL_QUESTIONS.map(({ id }) => id).filter((id) => id !== 'global-danger'))
 })
 
 test('answers only count toward the quiz and edition they belong to', () => {
