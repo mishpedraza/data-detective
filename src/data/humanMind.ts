@@ -168,7 +168,7 @@ export const MIND_QUESTIONS: readonly ChapterQuestion[] = [
       url: 'https://doi.org/10.1037/pspa0000281',
       more: [{ citation: 'Atir & Epley (2026), Journal of Personality and Social Psychology', url: 'https://doi.org/10.1037/pspa0000483' }],
       sample: 'A series of experiments with students, online participants and the public; for example 178 master’s students in pairs (Experiment 2) and 120 people who had both kinds of conversation (Experiment 6a).',
-      method: 'People predicted, then reported, how awkward, connected and happy they felt. In Experiment 2, the overestimate of awkwardness was about four times larger for deep questions (effect size d = 2.23) than for shallow ones (d = 0.55). In Experiment 6a, on a scale from −5 (prefer small talk) to +5 (prefer deep), the expected preference was 1.56 towards small talk; afterwards it was 0.88 towards deep talk.',
+      method: 'People predicted, then reported, how awkward, connected and happy they felt. In Experiment 2, the overestimate of awkwardness was much larger for deep questions (standardized effect size d = 2.23) than for shallow ones (d = 0.55). In Experiment 6a, on a scale from −5 (prefer small talk) to +5 (prefer deep), the expected preference was 1.56 towards small talk; afterwards it was 0.88 towards deep talk.',
       limitation: 'Conversations followed question lists handed out by the researchers, mostly in the US. Feelings are self-reported.',
     },
   },

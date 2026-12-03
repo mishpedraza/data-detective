@@ -110,7 +110,7 @@ function DeepTalkVisual() {
         <motion.span className="v-hm-dial-mark is-after" initial={{ left: at(preference.before), opacity: 0 }} animate={{ left: at(preference.after), opacity: 1 }} transition={t(0.8, 1.2)}>After <strong>{preference.after.toFixed(2)}</strong> towards deep talk</motion.span>
         <span className="v-hm-dial-ends" aria-hidden="true"><span>−5 Small talk</span><span>Deep talk +5</span></span>
       </div>
-      <p className="v-hm-aside">People overestimated the awkwardness of deep talk about <strong>{Math.round(overestimate.deep / overestimate.shallow)} times</strong> as much as small talk.</p>
+      <p className="v-hm-aside">People overestimated the awkwardness of <strong>deep talk far more</strong> than that of small talk.</p>
       <p className="v-note">Openers from the study’s question lists. Preference from Experiment 6a; awkwardness from Experiment 2 (effect sizes {overestimate.deep} vs {overestimate.shallow}).</p>
     </div>
   )
