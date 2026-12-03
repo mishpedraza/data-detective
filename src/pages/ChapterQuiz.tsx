@@ -156,16 +156,17 @@ function WarmupInput({ warmup, value, onDone, action = 'Continue →' }: { warmu
   )
   if (warmup.kind === 'holiday') return <HolidayWarmup prompt={warmup.prompt} value={value} onDone={onDone} />
   const saved = parseWeek(value)
-  const ready = days[0] !== undefined && days[1] !== undefined
+  // An untouched calendar means 0 days, so one set week is enough to continue.
+  const ready = days[0] !== undefined || days[1] !== undefined
   return (
     <div className="ch-warmup">
       <p className="ch-warmup-kicker">Not scored</p>
       <p className="ch-warmup-prompt">{warmup.prompt}</p>
-      <p className="ch-warmup-hint">{locked ? 'Your ideal week' : 'Tap each half day to work it.'}</p>
+      <p className="ch-warmup-hint">{locked ? 'Your ideal week' : 'Tap each half day to work it. Leave a week empty for 0 days.'}</p>
       <WeekCalendar key={`you-${locked}`} label="You" days={saved?.[0]} onChange={locked ? undefined : (d) => setDays(([, p]) => [d, p])} />
       <WeekCalendar key={`partner-${locked}`} label="Your partner" days={saved?.[1]} onChange={locked ? undefined : (d) => setDays(([y]) => [y, d])} />
-      {!locked && <button type="button" className="challenge-primary ch-reveal" disabled={!ready} onClick={() => onDone?.(`${days[0]},${days[1]}`)}>
-        {ready ? action : 'Set both weeks'}
+      {!locked && <button type="button" className="challenge-primary ch-reveal" disabled={!ready} onClick={() => onDone?.(`${days[0] ?? 0},${days[1] ?? 0}`)}>
+        {ready ? action : 'Set your weeks'}
       </button>}
     </div>
   )
@@ -285,6 +286,10 @@ function Reveal({ question, pick, points, index, onEvidence, explore }: { questi
       <p className="ch-finding">{question.finding}</p>
       <div className="ch-visual"><FindingVisual question={question} pick={pick} /></div>
       <p className="ch-takeaway">{question.takeaway}</p>
+      {question.deeper && <details className="ch-deeper">
+        <summary>{question.deeper.title}</summary>
+        <ul>{question.deeper.points.map(({ lead, text }) => <li key={lead}><strong>{lead}.</strong> {text}</li>)}</ul>
+      </details>}
       <details className="ch-evidence" onToggle={(event) => { if ((event.currentTarget as HTMLDetailsElement).open) onEvidence() }}>
         <summary>How we know</summary>
         {evidence ? <dl>

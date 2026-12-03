@@ -142,8 +142,17 @@ export const MIND_QUESTIONS: readonly ChapterQuestion[] = [
       { id: 'no', label: 'No, it wasn’t' },
     ],
     answer: 'no',
-    finding: '“Sleep” was never there. Yet in a recent study, people said they’d seen 84% of missing words like it.',
-    takeaway: 'That’s almost as often as words they really had seen (86%). Each word quietly brings related ones to mind, so the missing word ends up feeling familiar. That isn’t a fault: memory stores the meaning of what you saw, not an exact copy. If you said yes, you remembered the gist.',
+    finding: 'A memory can feel real without being accurate.',
+    takeaway: 'Your brain doesn’t store experiences like a video recording. It rebuilds memories from associations, expectations and what you already know, and sometimes fills in details that were never there. So feeling certain about a memory doesn’t guarantee it’s accurate.',
+    deeper: {
+      title: 'Why it matters beyond word lists',
+      points: [
+        { lead: 'Certainty', text: 'In the original 1995 study, people recognised the missing word with high confidence. For eyewitnesses, confidence is a good guide on a first, fair test with no hints. After suggestions or repeated questioning, even confident memories can be wrong.' },
+        { lead: 'Eyewitnesses', text: 'Misleading information after an event, such as a leading question, can change what people later report seeing. They aren’t lying: they sincerely remember it that way.' },
+        { lead: 'Conversations', text: 'A week after talking in pairs, partners recalled mostly different details: only 4.7% were remembered by both. What each recalled was largely accurate, but two people can remember the same conversation differently without either lying.' },
+        { lead: 'Lists aren’t life events', text: 'Mistaking a related word is easy and very common. Planting a false memory of a whole childhood event is harder: across 8 studies (423 people), about 30% formed one and another 23% partly accepted the event.' },
+      ],
+    },
     visual: 'lure',
     evidence: {
       citation: 'Bayoud, Pierce & Gallo (2026), Memory & Cognition',
@@ -151,10 +160,14 @@ export const MIND_QUESTIONS: readonly ChapterQuestion[] = [
       more: [
         { citation: 'Tringali & Huff (2025), Frontiers in Psychology', url: 'https://doi.org/10.3389/fpsyg.2025.1529070' },
         { citation: 'Roediger & McDermott (1995), Journal of Experimental Psychology: Learning, Memory, and Cognition', url: 'https://doi.org/10.1037/0278-7393.21.4.803' },
+        { citation: 'Wixted & Wells (2017), Psychological Science in the Public Interest', url: 'https://doi.org/10.1177/1529100616686966' },
+        { citation: 'Loftus (2005), Learning & Memory', url: 'https://doi.org/10.1101/lm.94705' },
+        { citation: 'Brown-Schmidt et al. (2023), Cognitive Science', url: 'https://doi.org/10.1111/cogs.13271' },
+        { citation: 'Scoboria et al. (2017), Memory', url: 'https://doi.org/10.1080/09658211.2016.1260747' },
       ],
       sample: 'About 36 university students in the first experiment; the word list is the classic one from 1995.',
-      method: 'People said “seen” to 86% of studied words and 84% of the missing related words, against 10% for missing words from lists they never studied. A 2025 study found 75%.',
-      limitation: 'Small student samples and word lists. It doesn’t mean memories of real events are this unreliable, and one list can’t measure your own memory.',
+      method: 'People said “seen” to 86% of studied words and 84% of the missing related words, against 10% for missing words from lists they never studied. A 2025 study found 75%. Wider points: eyewitness confidence (review of lab and police field studies, 2017); misinformation (30-year review, 2005); pairs recalling their own conversation a week later (2023); 8 studies that tried to plant childhood events, 423 people, re-coded together (2017).',
+      limitation: 'Small student samples and word lists. Falsely recognising a related word is far easier than forming a false memory of a real event, so the 84% doesn’t mean memories of life events are this unreliable. The wider points come from separate studies of eyewitnesses, conversations and planted childhood memories. One list can’t measure your own memory.',
     },
   },
   {
