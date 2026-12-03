@@ -234,3 +234,21 @@ test('Money, ambition & power: answers saved before the November revisions are n
   await expect(kicker(page)).toContainText(`Question ${weekIndex + 1} of ${money.questions.length}`)
   await playChapter(page, money, () => 'correct', { from: weekIndex, to: weekIndex + 1, checkLayout: false })
 })
+
+test('working week: an untouched calendar counts as 0 days and the question can be answered', async ({ page }) => {
+  const money = CHAPTERS.find(({ chapter }) => chapter.id === 'money-ambition-power')!
+  const index = money.questions.findIndex(({ id }) => id === 'mp-week-ideal')
+  await seedStorage(page, { [money.quiz.attemptKey]: seedProgress(money, 'correct', index) })
+  await page.goto(chapterUrl(money, { mode: 'challenge' }))
+  await expect(kicker(page)).toContainText(`Question ${index + 1} of ${money.questions.length}`)
+  const warm = page.locator('.ch-warmup')
+  await expect(warm.getByRole('button', { name: 'Set your weeks' })).toBeDisabled()
+  for (const day of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']) await warm.getByRole('button', { name: `You: work ${day} morning` }).click()
+  await warm.getByRole('button', { name: 'Continue →' }).click()
+  await page.getByRole('group', { name: 'Your prediction' }).getByRole('button', { name: /Men wanted to work more than their partner/ }).click()
+  await expect(page.locator('.ch-verdict')).toHaveClass(/is-right/)
+  const stored = await saved(page, money.quiz.attemptKey)
+  expect(stored['mp-week-ideal'].pick).toBe('father-more|2.5,0')
+  await page.locator('.challenge-continue').click()
+  await expect(kicker(page)).toContainText(`Question ${index + 2} of ${money.questions.length}`)
+})
