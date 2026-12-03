@@ -142,8 +142,9 @@ export const QUIZZES: readonly Quiz[] = [
     title: 'The Human Mind',
     prompt: 'How Easily Can Your Brain Fool You?',
     accent: '#624575',
-    description: 'Memory, creativity, confidence and judgment.',
-    edition: 'v1',
+    description: 'Yourself and the people around you.',
+    // v2: seven new questions (2026). Answers saved under v1 belong to the old line-up and are never scored against these.
+    edition: 'v2',
     format: 'chapter',
     attemptKey: 'data-detective.quiz.human-mind.v1',
     resultKey: 'data-detective.quiz.human-mind.last-result.v1',

@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { quizById, quizQuestions } from '../src/data/quizzes'
-import { IDEAS, IDEAS_GROUPS, LIES, LURE, MIND_QUESTIONS, NEWS, SLEEP_LIST } from '../src/data/humanMind'
+import { CHOICE_BLIND, DEEP_TALK, HALF_STORY, LIE_JUDGMENTS, LIES, LIKING, LURE, MIND_QUESTIONS, SLEEP_LIST, SPOTLIGHT } from '../src/data/humanMind'
 import { CHAPTER_QUESTIONS } from '../src/data/chapterQuestions'
-import { scoreQuestion } from '../src/lib/chapterScore'
+import { chapterAnswers, scoreQuestion } from '../src/lib/chapterScore'
 
 test('The Human Mind plays "How easily can your brain fool you?" as one chapter', () => {
   const quiz = quizById('human-mind')!
@@ -18,15 +18,28 @@ test('The Human Mind plays "How easily can your brain fool you?" as one chapter'
   }
 })
 
-test('personal exercises are never scored: only the research prediction counts', () => {
-  const half = MIND_QUESTIONS.find(({ id }) => id === 'hm-halfstory')!
-  assert.equal(scoreQuestion(half, 'same|merge'), 1)
-  assert.equal(scoreQuestion(half, 'same|separate'), 1)
-  assert.equal(scoreQuestion(half, 'less|merge'), 0)
-  assert.equal(scoreQuestion(half, 'same'), undefined)
+test('seven questions in the approved order, each one scored prediction', () => {
+  assert.deepEqual(MIND_QUESTIONS.map(({ id }) => id), ['hm-choiceblind', 'hm-liking', 'hm-lure', 'hm-deeptalk', 'hm-liedetect', 'hm-spotlight', 'hm-halfstory'])
+  assert.deepEqual(MIND_QUESTIONS.map((q) => q.kind === 'choice' && q.answer), ['fooled', 'under', 'no', 'less', 'fifty', 'half', 'same'])
+  for (const q of MIND_QUESTIONS) {
+    assert.ok(q.kind === 'choice' && !q.warmup, q.id)
+    assert.equal(q.options.length, q.id === 'hm-lure' ? 2 : 3, q.id)
+    for (const { id } of q.options) assert.equal(scoreQuestion(q, id), id === q.answer ? 1 : 0)
+  }
+  assert.equal(MIND_QUESTIONS.at(-1)!.question, 'Do we realize when we’re missing half the story?')
 })
 
-test('Q5 false memory: read the list, then one scored recognition question', () => {
+test('the new edition never scores answers saved for the old line-up', () => {
+  const quiz = quizById('human-mind')!
+  assert.equal(quiz.edition, 'v2')
+  assert.equal(quiz.attemptKey, 'data-detective.quiz.human-mind.v1')
+  const half = MIND_QUESTIONS.find(({ id }) => id === 'hm-halfstory')!
+  assert.equal(scoreQuestion(half, 'same|merge'), undefined)
+  const answers = chapterAnswers({ 'hm-halfstory': { pick: 'same', edition: 'v1' }, 'hm-lure': { pick: 'no', edition: 'v1' } }, MIND_QUESTIONS, quiz.edition)
+  assert.deepEqual(answers, [])
+})
+
+test('Q3 false memory: read the list, then one scored recognition question', () => {
   const lure = MIND_QUESTIONS.find(({ id }) => id === 'hm-lure')!
   assert.ok(lure.kind === 'choice' && !lure.warmup)
   assert.equal(lure.study?.words, SLEEP_LIST)
@@ -38,23 +51,28 @@ test('Q5 false memory: read the list, then one scored recognition question', () 
   assert.deepEqual(lure.deeper?.points.map(({ lead }) => lead), ['Certainty', 'Eyewitnesses', 'Conversations', 'Lists aren’t life events'])
   assert.deepEqual(lure.evidence!.more!.map(({ url }) => url).slice(-4), ['https://doi.org/10.1177/1529100616686966', 'https://doi.org/10.1101/lm.94705', 'https://doi.org/10.1111/cogs.13271', 'https://doi.org/10.1080/09658211.2016.1260747'])
   assert.match(JSON.stringify(lure.deeper), /4\.7%.*30%.*23%/)
+  assert.match(lure.evidence!.method, /40% of free recalls.*55%/)
 })
 
 test('Human Mind figures match the audited sources', () => {
-  assert.deepEqual([NEWS.trueRight, NEWS.falseRight, NEWS.people, NEWS.experiments], [68.51, 67.24, 11_561, 31])
-  assert.deepEqual([LIES.human, LIES.algorithm, LIES.accuse, LIES.accuseRight], [46.47, 66.86, 19.22, 40.82])
+  assert.deepEqual([CHOICE_BLIND.people, CHOICE_BLIND.swapped, CHOICE_BLIND.noticedAtOnce, CHOICE_BLIND.noticedAtAll, CHOICE_BLIND.thoughtTheydNotice], [120, 354, 13, 26, 84])
+  assert.equal(Math.round((46 / 354) * 100), CHOICE_BLIND.noticedAtOnce)
+  assert.deepEqual([LIKING.liked, LIKING.thought], [5.82, 5.17])
+  assert.deepEqual([DEEP_TALK.overestimate.deep, DEEP_TALK.overestimate.shallow, DEEP_TALK.preference.before, DEEP_TALK.preference.after], [2.23, 0.55, -1.56, 0.88])
+  assert.deepEqual([LIE_JUDGMENTS.documents, LIE_JUDGMENTS.judges, LIE_JUDGMENTS.overall, LIE_JUDGMENTS.truths, LIE_JUDGMENTS.lies], [206, 24_483, 54, 61, 47])
+  assert.equal(LIES.human, 46.47)
+  assert.deepEqual([SPOTLIGHT.embarrassing.expected, SPOTLIGHT.embarrassing.actual, SPOTLIGHT.flattering.expected, SPOTLIGHT.flattering.actual], [46, 23, 48, 8])
+  assert.equal(SPOTLIGHT.embarrassing.actual * 2, SPOTLIGHT.embarrassing.expected)
   assert.deepEqual([LURE.hits, LURE.lure], [86, 84])
   assert.equal(SLEEP_LIST.length, 15)
   assert.ok(!SLEEP_LIST.includes('sleep' as never))
+  assert.equal(HALF_STORY.people, 1261)
 })
 
-test('Q7 brainstorming shows only the directions the 2022–2026 abstracts report', () => {
-  const q = MIND_QUESTIONS.find(({ id }) => id === 'hm-brainstorm')!
-  assert.equal(MIND_QUESTIONS.length, 7)
-  assert.equal(MIND_QUESTIONS.at(-1), q)
-  assert.equal(q.kind === 'choice' && q.answer, 'split')
-  assert.deepEqual([q.evidence!.url, ...q.evidence!.more!.map(({ url }) => url)], ['https://doi.org/10.1002/jocb.70058', 'https://doi.org/10.1080/1041794X.2026.2638815', 'https://doi.org/10.1038/s41586-022-04643-y'])
-  assert.deepEqual(IDEAS.filter(({ winner }) => winner === 'write').map(({ study }) => study), [2025, 2025, 2025])
-  assert.deepEqual(IDEAS.filter(({ winner }) => winner === 'talk').map(({ study }) => study), [2026, 2026])
-  assert.deepEqual([IDEAS_GROUPS.online, IDEAS_GROUPS.students, IDEAS_GROUPS.cohesion], [57, 157, 54])
+test('reveals state the figures shown in their visuals', () => {
+  const text = (id: string) => JSON.stringify(MIND_QUESTIONS.find((q) => q.id === id))
+  assert.match(text('hm-choiceblind'), /13%.*26%/)
+  assert.match(text('hm-liedetect'), /54%.*61%.*47%/)
+  assert.match(text('hm-spotlight'), /46%.*23%/)
+  assert.match(text('hm-choiceblind'), /not participants’ words/)
 })

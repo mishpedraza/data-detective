@@ -25,6 +25,33 @@ test('Human Mind: a false-memory answer saved with the old two steps is asked ag
   await expect(kicker(page)).toContainText(`Question ${at + 2} of ${chapter.questions.length}`)
 })
 
+test('Human Mind: answers saved for the old line-up (v1) are never carried into the seven new questions', async ({ page }) => {
+  const chapter = CHAPTERS.find(({ quiz }) => quiz.id === 'human-mind')!
+  const old = Object.fromEntries(['hm-halfstory', 'hm-aistory', 'hm-humble', 'hm-news', 'hm-lure', 'hm-lies', 'hm-brainstorm']
+    .map((id) => [id, { pick: id === 'hm-lure' ? 'no' : 'same', edition: 'v1' }]))
+  await seedStorage(page, { [chapter.quiz.attemptKey]: old })
+  await page.goto('/')
+  await expect(page.locator('.quiz-show-hero h1')).toContainText('How easily can your brain fool you?')
+  await expect(page.locator('.quiz-show-button')).toHaveText('Play quiz')
+  await page.locator('.quiz-show-button').click()
+  await expect(kicker(page)).toContainText(`Question 1 of ${chapter.questions.length}`)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Can you explain a decision you never made?')
+  await page.getByRole('group', { name: 'Your prediction' }).getByRole('button', { name: /Most didn’t notice/ }).click()
+  await expect(page.locator('.ch-verdict')).toHaveClass(/is-right/)
+  const stored = await saved(page, chapter.quiz.attemptKey)
+  expect(stored['hm-choiceblind']).toEqual(expect.objectContaining({ pick: 'fooled', edition: 'v2' }))
+  expect(stored['hm-lure'].edition).toBe('v1')
+})
+
+test('Homepage: the brain quiz is featured once and Life by the numbers sits under The World Around Us', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.quiz-theme[data-theme="human-mind"]')).toHaveCount(0)
+  const world = page.locator('.quiz-theme[data-theme="world"]')
+  await expect(world.locator('.quiz-theme-title')).toHaveText('The World Around Us')
+  await expect(world.locator('.quiz-card')).toHaveCount(1)
+  await expect(world.locator('.quiz-card')).toContainText('Life by the numbers')
+})
+
 test('Money skills: a card-or-cash answer saved with the old warm-up is asked again as one scored question', async ({ page }) => {
   const chapter = CHAPTERS.find(({ questions }) => questions.some(({ id }) => id === 'mm-cashless'))!
   const at = chapter.questions.findIndex(({ id }) => id === 'mm-cashless')
