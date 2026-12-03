@@ -954,14 +954,16 @@ p.synthesis-note { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
 .ch-visual { margin: 0 -.25rem 1.2rem; }
 .ch-visual svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ch-takeaway { margin: 0 0 1rem; max-width: 46ch; font-size: 1.02rem; color: var(--ink-2); }
-.ch-evidence { margin: 0 0 1rem; border-top: 1px solid var(--rule); }
-.ch-evidence summary { min-height: 44px; display: flex; align-items: center; gap: .4rem; font-size: .9rem; font-weight: 600; cursor: pointer; list-style: none; }
-.ch-evidence summary::-webkit-details-marker { display: none; }
-.ch-evidence summary::before { content: '+'; display: inline-block; width: 1em; color: var(--accent); font-size: 1.1rem; transition: transform .2s; }
-.ch-evidence[open] summary::before { transform: rotate(45deg); }
+.ch-evidence, .ch-deeper { margin: 0 0 1rem; border-top: 1px solid var(--rule); }
+.ch-evidence summary, .ch-deeper summary { min-height: 44px; display: flex; align-items: center; gap: .4rem; font-size: .9rem; font-weight: 600; cursor: pointer; list-style: none; }
+.ch-evidence summary::-webkit-details-marker, .ch-deeper summary::-webkit-details-marker { display: none; }
+.ch-evidence summary::before, .ch-deeper summary::before { content: '+'; display: inline-block; width: 1em; color: var(--accent); font-size: 1.1rem; transition: transform .2s; }
+.ch-evidence[open] summary::before, .ch-deeper[open] summary::before { transform: rotate(45deg); }
 .ch-evidence dl { display: grid; grid-template-columns: 4.5rem 1fr; gap: .5rem .8rem; margin: 0 0 .8rem; font-size: .86rem; line-height: 1.5; color: var(--ink-2); }
 .ch-evidence dt { font-weight: 600; color: var(--ink); }
 .ch-evidence dd { margin: 0; }
+.ch-deeper ul { margin: 0 0 .8rem; padding: 0; list-style: none; display: grid; gap: .6rem; font-size: .9rem; line-height: 1.5; color: var(--ink-2); }
+.ch-deeper strong { color: var(--ink); }
 
 /* visual primitives */
 .v-grid { stroke: var(--rule); }

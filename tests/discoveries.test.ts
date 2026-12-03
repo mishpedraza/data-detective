@@ -8,6 +8,8 @@ import { discoveryEvidence, predictions, predictionOptions } from '../src/data/d
 import { EDITORIAL_QUESTIONS, editorialQuestionById } from '../src/data/editorial'
 import { EDITORIAL_STORIES } from '../src/data/editorialStories'
 import { RELATIONSHIPS } from '../src/data/relationships'
+import { browseQuestions, quizById, quizQuestions } from '../src/data/quizzes'
+import { chapterQuestions } from '../src/lib/chapterScore'
 import { explain } from '../src/lib/explain'
 
 test('featured predictions have scoped evidence and open actual investigations', () => {
@@ -78,4 +80,13 @@ test('Discover has one sourced teaser per existing question and grades only defi
   const fertility = DISCOVER_TEASERS['wealth-and-fertility']!.interaction!
   assert.equal(fertility.answer, 'Richer countries tended to have more births per woman')
   assert.deepEqual(fertility.reveal.facts?.map(({ label }) => label), ['1980', '2000', '2024'])
+})
+
+test('Life by the numbers no longer plays battle deaths, but its discovery stays browsable', () => {
+  const world = quizById('world')!
+  const played = quizQuestions(world).map(({ id }) => id)
+  assert.equal(played.length, 8)
+  assert.ok(!played.includes('global-danger'))
+  assert.deepEqual(chapterQuestions(world, 'main').map(({ id }) => id), played)
+  assert.deepEqual(browseQuestions(world).map(({ id }) => id), EDITORIAL_QUESTIONS.map(({ id }) => id))
 })
