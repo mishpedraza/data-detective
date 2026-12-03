@@ -286,6 +286,10 @@ function Reveal({ question, pick, points, index, onEvidence, explore }: { questi
       <p className="ch-finding">{question.finding}</p>
       <div className="ch-visual"><FindingVisual question={question} pick={pick} /></div>
       <p className="ch-takeaway">{question.takeaway}</p>
+      {question.deeper && <details className="ch-deeper">
+        <summary>{question.deeper.title}</summary>
+        <ul>{question.deeper.points.map(({ lead, text }) => <li key={lead}><strong>{lead}.</strong> {text}</li>)}</ul>
+      </details>}
       <details className="ch-evidence" onToggle={(event) => { if ((event.currentTarget as HTMLDetailsElement).open) onEvidence() }}>
         <summary>How we know</summary>
         {evidence ? <dl>
