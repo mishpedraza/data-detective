@@ -1,6 +1,6 @@
-import { test } from './support/fixtures'
-import { CHAPTERS, maxPoints, chapterUrl, mixedStrategy, type Strategy } from './support/data'
-import { expectScore, playChapter } from './support/play'
+import { test, seedStorage } from './support/fixtures'
+import { CHAPTERS, maxPoints, chapterUrl, mixedStrategy, seedProgress, type Strategy } from './support/data'
+import { cardFor, expectScore, playChapter } from './support/play'
 import { expect, expectNoHorizontalOverflow } from './support/fixtures'
 
 // One run per chapter and strategy, on desktop and mobile. New chapters and questions are picked up from the quiz registry.
@@ -22,5 +22,19 @@ for (const chapter of CHAPTERS) {
         await expectNoHorizontalOverflow(page, `on ${chapter.name} results`)
       })
     }
+  })
+}
+
+// Life by the numbers names the quiz in its header; the other quizzes keep each question's topic.
+for (const chapter of CHAPTERS) {
+  test(`${chapter.name}: the question header shows the right label`, async ({ page }) => {
+    const n = chapter.questions.length
+    const label = (i: number) => `Question ${i + 1} of ${n} · ${chapter.quiz.titleInHeader ? chapter.chapter.title : chapter.questions[i].short}`
+    await page.goto(chapterUrl(chapter))
+    await expect(page.locator('.discovery-kicker')).toHaveText(label(0))
+    await seedStorage(page, { [chapter.quiz.attemptKey]: seedProgress(chapter, 'correct', n - 1) })
+    await page.goto('/')
+    await (await cardFor(page, chapter)).click()
+    await expect(page.locator('.discovery-kicker')).toHaveText(label(n - 1))
   })
 }
