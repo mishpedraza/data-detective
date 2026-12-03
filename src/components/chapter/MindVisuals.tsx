@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ChapterQuestion } from '../../data/menWomen'
-import { AI_STORIES, HALF_STORY, IDEAS, IDEAS_GROUPS, LIES, LURE, MERGE_CASE, NEWS, SLEEP_LIST } from '../../data/humanMind'
-import { useCount, useTiming } from './motion'
+import { CHOICE_BLIND, DEEP_TALK, HALF_STORY, LIE_JUDGMENTS, LIKING, LURE, MERGE_CASE, SLEEP_LIST, SPOTLIGHT } from '../../data/humanMind'
+import { useTiming } from './motion'
 
 function Dots({ total, on, cols, label, tone, soft = 0 }: { total: number; on: number; cols: number; label: string; tone: string; soft?: number }) {
   const reduce = useReducedMotion()
@@ -16,7 +16,157 @@ function Dots({ total, on, cols, label, tone, soft = 0 }: { total: number; on: n
   )
 }
 
-/** Q1: the same feeling of being informed, with three arguments never seen. */
+function Face({ hair, label }: { hair: 'dark' | 'blond'; label: string }) {
+  return (
+    <svg className={`v-hm-face is-${hair}`} viewBox="0 0 60 72" role="img" aria-label={label}>
+      <path className="v-hm-hair" d="M8 40 C6 14 20 6 30 6 C40 6 54 14 52 40 L52 62 L8 62 Z" />
+      <ellipse className="v-hm-skin" cx="30" cy="34" rx="15" ry="18" />
+      <circle cx="24" cy="32" r="1.6" /><circle cx="36" cy="32" r="1.6" />
+      <path d="M24 42 Q30 46 36 42" className="v-hm-mouth" />
+    </svg>
+  )
+}
+
+/** Q1: pick, secret swap, confident reason; then how many swaps were noticed. */
+function ChoiceBlindVisual() {
+  const t = useTiming()
+  const { noticedAtOnce, noticedAtAll, thoughtTheydNotice } = CHOICE_BLIND
+  return (
+    <div className="v-hm-swap">
+      <ol className="v-hm-steps" aria-label="Illustration of the experiment">
+        <motion.li initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={t(0.1, 0.5)}>
+          <span className="v-kicker">1 · You pick</span>
+          <span className="v-hm-pair-faces"><span className="is-picked"><Face hair="blond" label="Face with blond hair, chosen" /></span><span><Face hair="dark" label="Face with dark hair, rejected" /></span></span>
+        </motion.li>
+        <motion.li initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={t(0.7, 0.5)}>
+          <span className="v-kicker">2 · Secret swap</span>
+          <span className="v-hm-pair-faces"><motion.span className="is-handed" initial={{ rotateY: 90 }} animate={{ rotateY: 0 }} transition={t(1, 0.6)}><Face hair="dark" label="The rejected face, handed over" /></motion.span></span>
+        </motion.li>
+        <motion.li initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={t(1.5, 0.5)}>
+          <span className="v-kicker">3 · “Why her?”</span>
+          <span className="v-hm-bubble">“I chose her because I love her dark hair.”</span>
+          <small className="v-hm-aside">The face they picked was blond.</small>
+        </motion.li>
+      </ol>
+      <p className="v-note">Illustration: an example of the kind of reason the paper describes, not a participant’s words.</p>
+      <p className="v-kicker">Of every 100 swaps</p>
+      <Dots total={100} on={noticedAtOnce} soft={noticedAtAll - noticedAtOnce} cols={20} tone="violet" label={`${noticedAtOnce} of every 100 swaps were noticed on the spot, and at most ${noticedAtAll} counting later suspicions.`} />
+      <ul className="v-hm-key">
+        <li><i className="is-violet" /> Noticed on the spot <strong>{noticedAtOnce}</strong></li>
+        <li><i className="is-soft" /> Suspected later <strong>up to {noticedAtAll - noticedAtOnce}</strong></li>
+        <li><i /> Never noticed <strong>{100 - noticedAtAll}+</strong></li>
+      </ul>
+      <p className="v-hm-aside"><strong>{thoughtTheydNotice}%</strong> of people who missed every swap were sure they would have noticed one.</p>
+    </div>
+  )
+}
+
+function Scale({ rows, min, max, label }: { rows: readonly { label: string; value: number; tone: string; text: string }[]; min: number; max: number; label: string }) {
+  const t = useTiming()
+  const at = (v: number) => `${((v - min) / (max - min)) * 100}%`
+  return (
+    <ul className="v-hm-scale" aria-label={label}>
+      {rows.map(({ label: name, value, tone, text }, i) => (
+        <li key={name}>
+          <span>{name}</span>
+          <span className="v-hm-scale-track" aria-hidden="true"><motion.i className={`is-${tone}`} initial={{ width: 0 }} animate={{ width: at(value) }} transition={t(0.3 + i * 0.4, 0.9)} /></span>
+          <strong>{text}</strong>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Q2: how much people liked their partner, and how much they thought they were liked. */
+function LikingVisual() {
+  return (
+    <div className="v-hm-liking">
+      <p className="v-kicker">After a first conversation, on a scale of 1 to {LIKING.scale}</p>
+      <Scale min={1} max={LIKING.scale} label="Liking ratings" rows={[
+        { label: 'How much people liked their partner', value: LIKING.liked, tone: 'violet', text: LIKING.liked.toFixed(2) },
+        { label: 'How much they thought their partner liked them', value: LIKING.thought, tone: 'soft', text: LIKING.thought.toFixed(2) },
+      ]} />
+      <p className="v-hm-aside">Each of us is the partner in someone else’s conversation, so on average both numbers should match. The gap is the misjudgment: <strong>you’re liked more than you think</strong>.</p>
+      <p className="v-note">Boothby et al. (2018), first study. Bars start at 1, the lowest rating.</p>
+    </div>
+  )
+}
+
+/** Q4: two kinds of openers, then where people's preference moved after trying both. */
+function DeepTalkVisual() {
+  const t = useTiming()
+  const { shallow, deep, preference, overestimate } = DEEP_TALK
+  const at = (v: number) => `${((v + 5) / 10) * 100}%`
+  return (
+    <div className="v-hm-talk">
+      <div className="v-hm-openers">
+        <figure><figcaption>Small talk</figcaption>{shallow.map((q) => <p key={q}>“{q}”</p>)}</figure>
+        <figure className="is-deep"><figcaption>Deep talk</figcaption>{deep.map((q) => <p key={q}>“{q}”</p>)}</figure>
+      </div>
+      <p className="v-kicker">Which conversation would you prefer? ({preference.people} people who had both)</p>
+      <div className="v-hm-dial" role="img" aria-label={`Before talking, people leaned ${Math.abs(preference.before)} points towards small talk on a −5 to +5 scale; afterwards they leaned ${preference.after} towards deep talk.`}>
+        <span className="v-hm-dial-track" aria-hidden="true"><b /></span>
+        <span className="v-hm-dial-mark is-before" style={{ left: at(preference.before) }}>Before <strong>{Math.abs(preference.before).toFixed(2)}</strong> towards small talk</span>
+        <motion.span className="v-hm-dial-mark is-after" initial={{ left: at(preference.before), opacity: 0 }} animate={{ left: at(preference.after), opacity: 1 }} transition={t(0.8, 1.2)}>After <strong>{preference.after.toFixed(2)}</strong> towards deep talk</motion.span>
+        <span className="v-hm-dial-ends" aria-hidden="true"><span>−5 Small talk</span><span>Deep talk +5</span></span>
+      </div>
+      <p className="v-hm-aside">People overestimated the awkwardness of <strong>deep talk far more</strong> than that of small talk.</p>
+      <p className="v-note">Openers from the study’s question lists. Preference from Experiment 6a; awkwardness from Experiment 2 (effect sizes {overestimate.deep} vs {overestimate.shallow}).</p>
+    </div>
+  )
+}
+
+/** Q5: overall accuracy beside a coin flip, then truths against lies. */
+function LieDetectVisual() {
+  const t = useTiming()
+  const { overall, truths, lies, documents } = LIE_JUDGMENTS
+  const x = (v: number) => 4 + (v / 100) * 312
+  return (
+    <div className="v-hm-lies">
+      <svg className="v-hm-track" viewBox="0 0 320 72" role="img" aria-label={`People were right ${overall}% of the time; guessing gives 50%.`}>
+        <line x1={4} x2={316} y1={34} y2={34} className="v-hm-axis" />
+        <text x={x(50)} y={16} className="v-hm-label" textAnchor="end">Coin flip 50%</text>
+        <circle cx={x(50)} cy={34} r={7} className="v-hm-coin" />
+        <motion.g initial={{ x: x(50) - x(overall), opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={t(0.4, 1)}>
+          <circle cx={x(overall)} cy={34} r={7} className="v-hm-people" />
+          <text x={x(overall)} y={16} className="v-hm-label is-people" textAnchor="start" dx={4}>People {overall}%</text>
+        </motion.g>
+        <text x={4} y={64} className="v-hm-label">0%</text>
+        <text x={316} y={64} className="v-hm-label" textAnchor="end">100%</text>
+      </svg>
+      <p className="v-kicker">Judged correctly, out of 20</p>
+      <ul className="v-hm-rows" aria-label="Share of truths and lies judged correctly">
+        {[{ label: 'Truths', value: truths, tone: 'sage' }, { label: 'Lies', value: lies, tone: 'violet' }].map(({ label, value, tone }) => (
+          <li key={label}>
+            <span>{label}</span>
+            <Dots total={20} on={Math.round(value / 5)} cols={20} tone={tone} label={`${label}: ${value}% judged correctly`} />
+            <strong>{value}%</strong>
+          </li>
+        ))}
+      </ul>
+      <p className="v-hm-aside">We lean towards believing people, so truths are easier to call than lies.</p>
+      <p className="v-note">Averages across {documents} research documents. Dots are rounded to the nearest 5%.</p>
+    </div>
+  )
+}
+
+/** Q6: the share of the room wearers expected to notice, and the share who did. */
+function SpotlightVisual() {
+  const { embarrassing: e } = SPOTLIGHT
+  return (
+    <div className="v-hm-spot">
+      <p className="v-kicker">Out of every 100 people in the room</p>
+      <ul className="v-hm-rows is-stacked" aria-label="Expected and actual share of observers who could name the T-shirt">
+        <li><span>Wearers expected</span><Dots total={100} on={e.expected} cols={25} tone="soft" label={`Wearers expected ${e.expected}% to notice`} /><strong>{e.expected}%</strong></li>
+        <li><span>Could actually name it</span><Dots total={100} on={e.actual} cols={25} tone="violet" label={`${e.actual}% could name who was on the shirt`} /><strong>{e.actual}%</strong></li>
+      </ul>
+      <p className="v-hm-aside">Half as many people noticed as the wearers feared, and noticing a shirt isn’t the same as judging the person in it.</p>
+      <p className="v-note">Gilovich, Medvec &amp; Savitsky (2000), Study 1: {SPOTLIGHT.wearers} wearers, {SPOTLIGHT.observers} observers.</p>
+    </div>
+  )
+}
+
+/** Q7: the same feeling of being informed, with three arguments never seen. */
 function HalfStoryVisual() {
   const t = useTiming()
   const page = (lines: readonly ('merge' | 'separate' | 'neutral' | 'missing')[], title: string, delay: number) => (
@@ -55,98 +205,6 @@ function HalfStoryVisual() {
   )
 }
 
-// Fixed pseudo-random positions so the illustration is identical on every visit.
-const STARS = Array.from({ length: 22 }, (_, i) => {
-  const a = i * 2.39996, r = 0.25 + ((i * 37) % 22) / 30
-  return { x: 50 + Math.cos(a) * r * 38, y: 50 + Math.sin(a) * r * 38 }
-})
-
-/** Q2: each story is a dot; with AI ideas they drift towards the same place. */
-function AiStoryVisual() {
-  const t = useTiming()
-  const novelty = useCount(AI_STORIES.novelty.five, 0, 1100, 900)
-  const field = (pull: number, title: string) => (
-    <figure className="v-hm-field">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        {pull > 0 && <motion.circle cx={50} cy={50} r={4} className="v-hm-ai" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={t(0.2, 0.5)} />}
-        {STARS.map(({ x, y }, i) => (
-          <motion.circle key={i} r={2.6} className="v-hm-story" initial={{ cx: x, cy: y }} animate={{ cx: x + (50 - x) * pull, cy: y + (50 - y) * pull }} transition={t(0.5 + i * 0.02, 1.4)} />
-        ))}
-      </svg>
-      <figcaption>{title}</figcaption>
-    </figure>
-  )
-  return (
-    <div className="v-hm-ai-visual">
-      <div className="v-hm-fields" role="img" aria-label="Illustration: stories written without AI are spread out; stories written with AI ideas cluster closer together and around the AI's ideas.">
-        {field(0, 'Without AI')}
-        {field(0.45, 'With AI ideas')}
-      </div>
-      <div className="v-hm-pair">
-        <p><span className="v-big v-hm-violet">+{novelty.toFixed(1)}%</span>Each story: rated more novel, with five AI ideas</p>
-        <p><span className="v-big v-hm-amber">+{AI_STORIES.similarityOfRange.five}%</span>The collection, with five AI ideas: more alike, as a share of the range among stories without AI</p>
-      </div>
-      <p className="v-hm-aside">For the least creative writers, stories were rated up to <strong>{AI_STORIES.lowCreative.wellWritten}%</strong> better written.</p>
-      <p className="v-note">The dots are an illustration, not the study’s stories. Each dot is a story; closer dots are more similar; the centre mark is the AI’s ideas.</p>
-    </div>
-  )
-}
-
-const HUMBLE_EFFECTS = ['Trusted more', 'Research believed more', 'Advice followed more', 'More of their work sought out'] as const
-
-/** Q3: the same result, said two ways. */
-function HumbleVisual() {
-  const t = useTiming()
-  return (
-    <div className="v-hm-humble">
-      <figure className="v-hm-voice">
-        <blockquote>“Our results clearly show this works.”</blockquote>
-        <figcaption>Dr A, sure of it</figcaption>
-      </figure>
-      <figure className="v-hm-voice is-humble">
-        <blockquote>“Our results suggest this works, but I could be wrong.”</blockquote>
-        <figcaption>Dr B, open about limits</figcaption>
-        <ul aria-label="Compared with less humble scientists">
-          {HUMBLE_EFFECTS.map((effect, i) => (
-            <motion.li key={effect} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={t(0.5 + i * 0.22, 0.45)}><span aria-hidden="true">↑</span> {effect}</motion.li>
-          ))}
-        </ul>
-      </figure>
-      <p className="v-note">Direction only: the open abstract doesn’t give effect sizes. Quotes are illustrations of the study’s high- and low-humility descriptions.</p>
-    </div>
-  )
-}
-
-/** Q4: two in three right either way, and age as a gain in discernment. */
-function NewsVisual() {
-  const t = useTiming()
-  const trueRight = Math.round(NEWS.trueRight), falseRight = Math.round(NEWS.falseRight)
-  return (
-    <div className="v-hm-news">
-      <div className="v-hm-grids">
-        <figure>
-          <figcaption><span className="v-big v-hm-sage">{NEWS.trueRight.toFixed(1)}%</span>of true headlines called true</figcaption>
-          <Dots total={100} on={trueRight} cols={10} tone="sage" label={`Of every 100 true headlines, about ${trueRight} were correctly judged true.`} />
-        </figure>
-        <figure>
-          <figcaption><span className="v-big v-hm-violet">{NEWS.falseRight.toFixed(1)}%</span>of false headlines called false</figcaption>
-          <Dots total={100} on={falseRight} cols={10} tone="violet" label={`Of every 100 false headlines, about ${falseRight} were correctly judged false.`} />
-        </figure>
-      </div>
-      <p className="v-kicker">Telling true from false, by age</p>
-      <svg className="v-hm-age" viewBox="0 0 320 90" role="img" aria-label="Direction only: discernment rises with age.">
-        <line x1={20} x2={300} y1={70} y2={70} className="v-grid" />
-        <motion.path d="M20 64 C 110 56, 200 40, 300 22" className="v-hm-rise" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={t(0.8, 1.2)} />
-        <text x={20} y={86} className="v-tick">younger</text>
-        <text x={300} y={86} className="v-tick" textAnchor="end">older</text>
-        <motion.text x={300} y={14} className="v-value v-strong" textAnchor="end" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={t(1.8, 0.4)}>β = {NEWS.age}</motion.text>
-      </svg>
-      <p className="v-note">Pooled across {NEWS.experiments} US experiments. The age curve shows direction only. Older adults also leaned more towards calling headlines false.</p>
-    </div>
-  )
-}
-
-/** Q5: the list, the word that was never there, and how often it was “remembered”. */
 function LureVisual({ pick }: { pick?: string }) {
   const t = useTiming()
   const rows = [
@@ -176,90 +234,15 @@ function LureVisual({ pick }: { pick?: string }) {
   )
 }
 
-/** Q6: people, a coin and an algorithm on one line. */
-function LiesVisual() {
-  const t = useTiming()
-  const x = (v: number) => 4 + ((v - 30) / 50) * 312
-  const accused = Math.round(LIES.accuse), caught = Math.round(LIES.accuse * LIES.accuseRight / 100)
-  return (
-    <div className="v-hm-lies">
-      <svg className="v-hm-track" viewBox="0 0 320 72" role="img" aria-label={`People were ${LIES.human}% accurate, guessing gives 50%, the algorithm was ${LIES.algorithm}% accurate.`}>
-        <line x1={4} x2={316} y1={34} y2={34} className="v-hm-axis" />
-        <text x={x(50)} y={16} className="v-hm-label" textAnchor="middle">Coin flip 50%</text>
-        <circle cx={x(50)} cy={34} r={7} className="v-hm-coin" />
-        <motion.g initial={{ x: x(50) - x(LIES.human), opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={t(0.4, 1)}>
-          <circle cx={x(LIES.human)} cy={34} r={7} className="v-hm-people" />
-          <text x={x(LIES.human) + 4} y={60} className="v-hm-label is-people" textAnchor="end">People {LIES.human.toFixed(1)}%</text>
-        </motion.g>
-        <motion.g initial={{ x: x(50) - x(LIES.algorithm), opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={t(1, 1)}>
-          <circle cx={x(LIES.algorithm)} cy={34} r={7} className="v-hm-algo" />
-          <text x={x(LIES.algorithm)} y={60} className="v-hm-label is-algo" textAnchor="middle">Algorithm {LIES.algorithm.toFixed(1)}%</text>
-        </motion.g>
-      </svg>
-      <p className="v-kicker">Of every 100 statements</p>
-      <Dots total={100} on={caught} soft={accused - caught} cols={20} tone="violet" label={`People accused about ${accused} of every 100 statements of being lies; about ${caught} of those really were.`} />
-      <ul className="v-hm-key">
-        <li><i className="is-violet" /> Accused, and really a lie <strong>{caught}</strong></li>
-        <li><i className="is-soft" /> Accused, but true <strong>{accused - caught}</strong></li>
-      </ul>
-      <p className="v-hm-aside">Across 12 earlier studies, confidence didn’t predict who was right.</p>
-      <p className="v-note">Without the algorithm. Track runs from 30% to 80%.</p>
-    </div>
-  )
-}
-
-/** Q7: two rooms, then who came out ahead on each outcome (direction only). */
-function IdeasVisual() {
-  const t = useTiming()
-  const seats = [[0, -26], [-26, 18], [26, 18]] as const
-  const room = (cx: number, kind: 'talk' | 'write', title: string) => (
-    <g>
-      <text x={cx} y={14} textAnchor="middle" className={`v-hm-label is-${kind}`}>{title}</text>
-      <circle cx={cx} cy={66} r={22} className="v-hm-table" />
-      {seats.map(([dx, dy], i) => <circle key={i} cx={cx + dx * 1.45} cy={66 + dy * 1.45} r={6} className="v-hm-seat" />)}
-      {kind === 'talk'
-        ? seats.map(([dx, dy], i) => (
-          <motion.path key={i} d={`M${cx + dx * 1.45 + 9} ${66 + dy * 1.45 - 16} h16 a4 4 0 0 1 4 4 v6 a4 4 0 0 1 -4 4 h-10 l-5 4 v-4 h-1 a4 4 0 0 1 -4 -4 v-6 a4 4 0 0 1 4 -4 z`} className="v-hm-bubble"
-            initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={t(0.3 + i * 0.9, 0.5)} />
-        ))
-        : seats.flatMap(([dx, dy], i) => [0, 1, 2].map((n) => (
-          <motion.rect key={`${i}-${n}`} x={cx + dx * 0.5 - 5 + n * 3} y={66 + dy * 0.5 - 6 - n * 3} width={10} height={10} rx={1.5} className="v-hm-note"
-            initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={t(0.3 + n * 0.8 + i * 0.1, 0.4)} />
-        )))}
-    </g>
-  )
-  return (
-    <div className="v-hm-ideas">
-      <svg viewBox="0 0 320 112" className="v-hm-rooms" role="img" aria-label="Illustration: one group takes turns talking; the other writes ideas silently at the same time.">
-        {room(80, 'talk', 'Talking it through')}
-        {room(240, 'write', 'Writing silently')}
-      </svg>
-      <div className="v-hm-tug" role="list" aria-label="Who came out ahead">
-        <p className="v-hm-tug-head" aria-hidden="true"><span className="is-talk">Talking</span><span>came out ahead</span><span className="is-write">Writing</span></p>
-        {IDEAS.map(({ outcome, winner }, i) => (
-          <div key={outcome} className={`v-hm-tug-row is-${winner}`} role="listitem" aria-label={`${outcome}: ${winner === 'write' ? 'writing' : 'talking'} came out ahead`}>
-            <span className="v-hm-tug-label">{outcome}</span>
-            <span className="v-hm-tug-track" aria-hidden="true">
-              <motion.i initial={{ left: '50%' }} animate={{ left: winner === 'write' ? '88%' : '12%' }} transition={t(0.6 + i * 0.25, 0.8)} />
-            </span>
-          </div>
-        ))}
-      </div>
-      <p className="v-hm-aside">Choosing is a different job: when picking their best idea, writing groups chose <strong>more original</strong> ones, talking groups <strong>more feasible</strong> ones.</p>
-      <p className="v-note">Illustration above. Rows show only who came out ahead, not by how much: the first three from {IDEAS_GROUPS.online} online groups (2025), the last two from {IDEAS_GROUPS.cohesion} three-person groups (2026).</p>
-    </div>
-  )
-}
-
 export function MindVisual({ question, pick }: { question: ChapterQuestion; pick?: string }) {
   switch (question.visual) {
-    case 'halfstory': return <HalfStoryVisual />
-    case 'aistory': return <AiStoryVisual />
-    case 'humble': return <HumbleVisual />
-    case 'news': return <NewsVisual />
+    case 'choiceblind': return <ChoiceBlindVisual />
+    case 'liking': return <LikingVisual />
     case 'lure': return <LureVisual pick={pick} />
-    case 'lies': return <LiesVisual />
-    case 'ideas': return <IdeasVisual />
+    case 'deeptalk': return <DeepTalkVisual />
+    case 'liedetect': return <LieDetectVisual />
+    case 'spotlight': return <SpotlightVisual />
+    case 'halfstory': return <HalfStoryVisual />
     default: return null
   }
 }

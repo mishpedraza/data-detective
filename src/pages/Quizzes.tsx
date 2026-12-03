@@ -74,7 +74,7 @@ function Theme({ quiz, navigate }: { quiz: Quiz; navigate: (href: string) => voi
 
 export function QuizCollection({ navigate }: { navigate: (href: string) => void }) {
   const playable = QUIZZES.filter((quiz) => quiz.format === 'chapter' && quizQuestions(quiz).length > 0)
-  const featured = playable.find((quiz) => quiz.id === 'world' && quiz.chapters.length === 1)
+  const featured = playable.find((quiz) => quiz.id === 'human-mind' && quiz.chapters.length === 1)
   const chapter = featured?.chapters[0]
   const entry = featured && chapter ? chapterEntry(featured, chapter.id) : undefined
   const status = entry && chapter ? playStatus(entry.questions, entry.answers, chapter.minutes, maxPoints(entry.questions)) : undefined
@@ -83,8 +83,9 @@ export function QuizCollection({ navigate }: { navigate: (href: string) => void 
       <section className="discovery-reading quiz-collection">
         <header className="quiz-show-hero">
           <div className="quiz-show-intro">
-            <h1 tabIndex={-1}>How sure are you, <em>really?</em></h1>
-            <p className="quiz-subtitle">Make a guess, see what the research found, and challenge a friend to beat your score.</p>
+            <p className="quiz-show-kicker">{featured?.title ?? 'Data Detective'}</p>
+            <h1 tabIndex={-1}>How easily can your brain <em>fool you?</em></h1>
+            <p className="quiz-subtitle">{chapter?.description ?? 'Make a guess, see what the research found, and challenge a friend to beat your score.'}</p>
             {featured && chapter && entry && status && <div className="quiz-show-start">
               <a className="quiz-show-button" href={entry.href}
                 onClick={follow(navigate, entry.href, () => trackQuizOpen(featured, chapter, entry))}>

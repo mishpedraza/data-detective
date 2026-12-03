@@ -298,7 +298,7 @@ export function FindingVisual({ question, pick }: { question: ChapterQuestion; p
       return <HappinessVisual question={question} pick={pick} />
     case 'lumpsum': case 'funds': case 'fees': case 'gap': case 'cashless': case 'predictors':
       return <MoneySkillsVisual question={question} />
-    case 'halfstory': case 'aistory': case 'humble': case 'news': case 'lure': case 'lies': case 'ideas':
+    case 'choiceblind': case 'liking': case 'lure': case 'deeptalk': case 'liedetect': case 'spotlight': case 'halfstory':
       return <MindVisual question={question} pick={pick} />
     case 'fitfat': case 'sleepweek': case 'warrior': case 'bursts': case 'steps': case 'vitamins': case 'alcohol':
       return <HealthVisual question={question} />
